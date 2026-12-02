@@ -416,13 +416,16 @@ body.bl{overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0p
 
 .bl-box[hidden],.bl-tp{display:none!important}
 
-/* avatar Redaksi: foto bulat 1:1 */
+/* avatar merek GoWithDME: logo persegi membulat (tidak dipotong) */
+.bl-av-brand{border-radius:10px}.bl-av-brand img{border-radius:0;object-fit:contain}
+/* avatar foto bulat 1:1 */
 .bl-av-img{background:none;overflow:hidden;padding:0}.bl-av-img img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 
-/* byline: nama Redaksi dan avatar menaut ke profil penulis */
+/* byline: nama merek dan avatar menaut ke halaman Tentang */
 a.bl-av{text-decoration:none}.bl-au{color:inherit}.bl-au:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 
-/* halaman penulis (/penulis/kalfin) */
+/* halaman Tentang (/tentang) */
+.au-logo svg.mark{width:96px;height:96px;display:block}.au-id h1 b{color:var(--accent);font-weight:inherit}
 .bl-au-page{max-width:860px;padding-bottom:28px}
 .au-hero{display:grid;grid-template-columns:1fr;gap:22px;align-items:center;padding:6px 0 26px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .au-ph{width:min(240px,62vw);aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:92px;font-weight:800;box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--accent),0 18px 40px color-mix(in srgb,var(--accent) 28%,transparent)}

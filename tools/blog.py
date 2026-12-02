@@ -251,40 +251,34 @@ _B_TT=f'<svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
 _B_GH='<svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="bi-ink" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>'
 _B_WA='<svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#25D366" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>'
 _B_ML='<svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><defs><linearGradient id="gMl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4C9AFF"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs><rect x="1.5" y="4" width="21" height="16" rx="4" fill="url(#gMl)"/><path d="m4.5 8.5 6.4 4.5a2 2 0 0 0 2.2 0l6.4-4.5" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-AU_IG="https://instagram.com/calvf1nka"; AU_TT="https://tiktok.com/@ks2908_"; AU_GH="https://github.com/calvfinka"; AU_WA="https://wa.me/6282243562960"
-def author_page(p,BASE,posts,allp,counts,photo):
-    """Halaman profil penulis: /penulis/kalfin. Data diri HANYA yang diberikan pemilik; tanggal lahir/umur tidak ditampilkan."""
-    canon=f"{BASE}/penulis/kalfin"; nama="Kalfin Agus Setiawan"
-    desc="Kalfin Agus Setiawan, Founder GoWithDME, dari Bandung. Cerita, perjalanan, dan cara menghubungi."
-    pic=(f'<img src="{p}assets/kalfin.jpg" alt="Foto {nama}" width="240" height="240" decoding="async">' if photo else '<span aria-hidden="true">K</span>')
-    sameas=[AU_IG,AU_TT,AU_GH]
-    ld=ldj({"@context":"https://schema.org","@type":"ProfilePage","mainEntity":{"@type":"Person","name":nama,"jobTitle":"Founder GoWithDME","url":canon,
-        **({"image":f"{BASE}/assets/kalfin.jpg"} if photo else {}),"sameAs":sameas,"homeLocation":{"@type":"Place","name":"Bandung, Jawa Barat"}}})
-    soc=lambda href,icon,lab,val,me=True: (f'<li><a class="au-soc" href="{href}" target="_blank" rel="{"me " if me else ""}noopener noreferrer">'
-        f'<span class="au-si au-sb">{icon}</span><span><small>{lab}</small><b>{val}</b></span></a></li>')
-    steps=[("Zaman sekolah","Mulai ngulik blog di Blogger. Tapi selalu terbawa arus memperbaiki dan mempercantik tampilan UI, jadi tidak fokus lagi dan sering berhenti di tengah jalan karena menyerah atau burnout."),
-           ("Blog pertama",'<a href="https://kalfinsetiawan29.blogspot.com" target="_blank" rel="noopener noreferrer">kalfinsetiawan29.blogspot.com</a>, dan masih ada sampai sekarang.'),
-           ("2017","Membuat blog lagi di Blogger dengan domain calvfinka.id selama 3 tahun. Tidak saya lanjutkan karena tidak konsisten."),
-           ("GoWithDME","Berawal dari pengalaman menonton konser sendirian, benar-benar sendirian.")]
-    tl="".join(f'<li><b>{a}</b><p>{b}</p></li>' for a,b in steps)
+def about_page(p,BASE,posts,counts):
+    """Halaman Tentang: /tentang. Identitas merek GoWithDME; tanpa foto, domisili, pendidikan, atau akun pribadi."""
+    canon=f"{BASE}/tentang"; nama="GoWithDME"
+    desc="Tentang GoWithDME: portal info konser, festival, dan open trip gunung, plus cari teman jalan. Blog ini memuat berita, panduan, dan tips."
+    ld=ldj({"@context":"https://schema.org","@type":"AboutPage","url":canon,"name":"Tentang GoWithDME",
+        "mainEntity":{"@type":"Organization","name":nama,"url":f"{MAIN}/id/","logo":f"{BASE}/assets/icon-512.png","founder":{"@type":"Person","name":"Kalfin Agus Setiawan"},
+        "email":"personal@gowithdme.com"}})
+    cats=", ".join(n for k,n,_ in CATS if counts.get(k,0))
     latest="".join(card(p,x) for x in posts[:6])
     body=(f'<main class="wrap bl-main bl-au-page">'
-      f'<header class="au-hero"><div class="au-ph">{pic}</div><div class="au-id"><p class="au-k">Penulis</p><h1>{nama}</h1><p class="au-tag">Founder GoWith<b>DME</b></p>'
-      f'<dl class="au-facts"><div><dt>Domisili</dt><dd>Bandung, Jawa Barat</dd></div><div><dt>Asal</dt><dd>Kebumen, Jawa Tengah</dd></div>'
-      f'<div><dt>Pendidikan</dt><dd>Lulusan SMK MA\'ARIF 6 AYAH</dd></div>'
-      f'<div><dt>Sekarang</dt><dd>Saat ini berkarier di industri makanan di Bandung sambil membangun GoWithDME</dd></div></dl></div></header>'
+      f'<header class="au-hero"><div class="au-logo">{LOGO_MARK}</div><div class="au-id"><p class="au-k">Tentang</p><h1>GoWith<b>DME</b></h1>'
+      f'<p class="au-tag">Info konser, festival, dan open trip gunung, plus cari teman jalan.</p></div></header>'
       f'<section class="au-sec" aria-labelledby="au-cerita"><h2 id="au-cerita">Cerita</h2><div class="au-bio">'
-      f'<p>Saya sudah dari zaman sekolah suka ngulik blog di Blogger. Tapi saya selalu terbawa arus untuk memperbaiki dan mempercantik tampilan UI, jadi tidak fokus lagi dan sering berhenti di tengah jalan karena akhirnya menyerah atau burnout.</p>'
-      f'<p>Blog pertama saya, <a href="https://kalfinsetiawan29.blogspot.com" target="_blank" rel="noopener noreferrer">kalfinsetiawan29.blogspot.com</a>, masih ada sampai sekarang. Lalu pada 2017 saya membuat blog lagi di Blogger dengan domain calvfinka.id selama 3 tahun, dan tidak saya lanjutkan karena tidak konsisten.</p>'
-      f'<p>Awalnya saya membuat GoWithDME karena pernah menonton konser sendirian, benar-benar sendirian.</p></div></section>'
-      f'<section class="au-sec" aria-labelledby="au-jalan"><h2 id="au-jalan">Perjalanan</h2><ol class="au-tl">{tl}</ol></section>'
-      f'<section class="au-sec" aria-labelledby="au-proyek"><h2 id="au-proyek">Proyek</h2><div class="au-proj"><div class="au-pm">{LOGO_MARK}</div><div><h3>GoWith<b>DME</b></h3>'
-      f'<p>Portal info konser, festival, dan open trip gunung, plus cari teman jalan.</p><a class="au-btn" href="{MAIN}/id/">Buka GoWithDME</a></div></div></section>'
-      f'<section class="au-sec" aria-labelledby="au-temu"><h2 id="au-temu">Temukan Saya</h2><ul class="au-socs">'
-      +soc(AU_IG,_B_IG,"Instagram","@calvf1nka")+soc(AU_TT,_B_TT,"TikTok","@ks2908_")+soc(AU_GH,_B_GH,"GitHub","calvfinka")+soc("mailto:personal@gowithdme.com",_B_ML,"Email","personal@gowithdme.com",False)+
-      f'</ul><div class="au-wa"><span class="au-si au-sb">{_B_WA}</span><div><small>WhatsApp</small><b>082243562960</b></div><a class="au-btn" href="{AU_WA}" target="_blank" rel="noopener noreferrer">Chat WhatsApp</a></div></section>'
-      f'<section class="au-sec" aria-labelledby="au-art"><h2 id="au-art">Artikel Terbaru dari Kalfin</h2><div class="bl-list">{latest}</div></section></main>')
-    return head(p,f"{nama} – Founder GoWithDME | Blog GoWithDME",desc,canon,BASE,ld,"profile")+top(p,"penulis",counts)+body+foot(p)
+      f'<p>GoWithDME berawal dari pengalaman menonton konser sendirian, benar-benar sendirian. Dari situ kami ingin membuat tempat yang memudahkan siapa saja mencari info acara dan teman jalan.</p>'
+      f'<p>Blog ini berisi tulisan seputar dunia itu: {esc(cats)}. Setiap tulisan terbit atas nama GoWithDME.</p>'
+      f'<p>GoWithDME didirikan dan dikelola oleh Kalfin Agus Setiawan.</p></div></section>'
+      f'<section class="au-sec" aria-labelledby="au-proyek"><h2 id="au-proyek">Situs Utama</h2><div class="au-proj"><div class="au-pm">{LOGO_MARK}</div><div><h3>GoWith<b>DME</b></h3>'
+      f'<p>Lihat jadwal konser, festival, dan open trip terbaru, lalu cari teman jalan.</p><a class="au-btn" href="{MAIN}/id/">Buka GoWithDME</a></div></div></section>'
+      f'<section class="au-sec" aria-labelledby="au-temu"><h2 id="au-temu">Hubungi Kami</h2><ul class="au-socs">'
+      f'<li><a class="au-soc" href="mailto:personal@gowithdme.com"><span class="au-si au-sb">{_B_ML}</span><span><small>Email</small><b>personal@gowithdme.com</b></span></a></li></ul></section>'
+      f'<section class="au-sec" aria-labelledby="au-art"><h2 id="au-art">Tulisan Terbaru</h2><div class="bl-list">{latest}</div></section></main>')
+    return head(p,"Tentang GoWithDME | Blog GoWithDME",desc,canon,BASE,ld,"website")+top(p,"tentang",counts)+body+foot(p)
+def author_redirect(BASE):
+    """Alamat lama /penulis/kalfin dialihkan ke /tentang (profil pribadi sudah dihapus)."""
+    t=f"{BASE}/tentang"
+    return (f'<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+      f'<title>Halaman dipindah | Blog GoWithDME</title><meta name="robots" content="noindex"><link rel="canonical" href="{t}">'
+      f'<meta http-equiv="refresh" content="0; url=/tentang"></head><body><p>Halaman ini dipindah ke <a href="/tentang">Tentang GoWithDME</a>.</p></body></html>')
 def sharelinks(url,title):
     u=_u(url); t=_u(title); tu=_u(title+" "+url)
     return [("WhatsApp",f"https://wa.me/?text={tu}","wa"),("Telegram",f"https://t.me/share/url?url={u}&text={t}","tg"),("X",f"https://twitter.com/intent/tweet?text={t}&url={u}","x"),("Facebook",f"https://www.facebook.com/sharer/sharer.php?u={u}","fb"),("Email",f"mailto:?subject={t}&body={tu}","em")]
@@ -321,7 +315,7 @@ def article(p,x,others,BASE,prev,nxt,allp,counts):
       f'<nav class="bl-bc" aria-label="Breadcrumb"><a href="{p}">Blog</a><span>›</span><a href="{p}{k}/">{esc(CATNAME[k])}</a></nav>'
       f'<a class="bl-badge" href="{p}{k}/">{ic(k)}{esc(CATNAME[k])}</a>'
       f'<h1>{esc(x["title"])}</h1>'
-      f'<div class="bl-by"><a class="bl-av bl-av-img" href="{p}penulis/kalfin" tabindex="-1" aria-hidden="true"><img src="{p}assets/redaksi.jpg" alt="" width="40" height="40" decoding="async"></a><div><b><a class="bl-au" href="{p}penulis/kalfin">Redaksi GoWithDME</a></b><span><time datetime="{esc((x.get("published_at") or "")[:10])}">{fdate(x.get("published_at"))}</time> · {m} menit baca</span></div></div>'
+      f'<div class="bl-by"><a class="bl-av bl-av-img bl-av-brand" href="{p}tentang" tabindex="-1" aria-hidden="true"><img src="{p}assets/favicon.svg" alt="" width="40" height="40" decoding="async"></a><div><b><a class="bl-au" href="{p}tentang">GoWithDME</a></b><span><time datetime="{esc((x.get("published_at") or "")[:10])}">{fdate(x.get("published_at"))}</time> · {m} menit baca</span></div></div>'
       f'<p class="bl-stats"><span class="bl-s bl-sv" hidden>{ic("eye")}<b data-v></b> dibaca</span><span class="bl-s bl-sc" hidden>{ic("chat")}<b data-c></b> komentar</span><span class="bl-s bl-sl" hidden>{ic("heart")}<b data-l></b> suka</span></p>'
       f'<div class="bl-share" role="group" aria-label="Bagikan tulisan"><span class="bl-sl-t">{ic("share")}Bagikan</span>{shr}<button type="button" class="bl-sb bl-sb-cp" data-copy>{ic("link")}Salin tautan</button><button type="button" class="bl-sb bl-sb-nat" data-native hidden>Lainnya…</button>'
       f'<span class="sp"></span><span class="bl-fs" role="group" aria-label="Ukuran teks">{ic("type")}<button type="button" data-fs="-1" aria-label="Kecilkan teks">A−</button><button type="button" data-fs="1" aria-label="Besarkan teks">A+</button></span></div>'
@@ -418,6 +412,7 @@ def build(ROOT,BASE,posts):
             i=ok.index(x); nxt=ok[i-1] if i>0 else None; prev=ok[i+1] if i+1<len(ok) else None
             open(f"{b}/{k}/{x['slug']}.html","w",encoding="utf-8").write(article("../",x,others,BASE,prev,nxt,ok,counts))
             urls.append((f"{BASE}/{k}/{x['slug']}",x.get("updated_at") or x.get("published_at")))
+    open(f"{b}/tentang.html","w",encoding="utf-8").write(about_page("./",BASE,ok,counts)); urls.append((f"{BASE}/tentang",None))
     os.makedirs(f"{b}/penulis",exist_ok=True)
-    open(f"{b}/penulis/kalfin.html","w",encoding="utf-8").write(author_page("../",BASE,ok,ok,counts,os.path.exists(f"{b}/assets/kalfin.jpg"))); urls.append((f"{BASE}/penulis/kalfin",None))
+    open(f"{b}/penulis/kalfin.html","w",encoding="utf-8").write(author_redirect(BASE))
     return urls
