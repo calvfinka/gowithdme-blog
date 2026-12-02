@@ -184,13 +184,16 @@ SPRITE='<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="posi
 def ic(n,c="i"): return f'<svg class="{c}" aria-hidden="true"><use href="#ic-{n}"/></svg>'
 def mins(h): return max(1,round(len(plain(h).split())/200))
 # ---- halaman ----
-def head(p,title,desc,canon,BASE,extra="",otype="website"):
+def head(p,title,desc,canon,BASE,extra="",otype="website",image=None):
     v=f"?v={VER}" if VER else ""
+    img=esc(image or f"{BASE}/assets/og-image.png")
     return f"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{esc(canon)}">
-<meta property="og:type" content="{otype}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canon)}"><meta property="og:image" content="{BASE}/assets/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="{otype}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canon)}"><meta property="og:site_name" content="Blog GoWithDME"><meta property="og:locale" content="id_ID">
+<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(title)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{esc(title)}">
 <meta name="theme-color" content="#0E5A46"><link rel="icon" href="{p}assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="{p}assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="{p}js/theme.js"></script><link rel="stylesheet" href="{p}css/style.css"><link rel="stylesheet" href="{p}css/blog.css{v}"><link rel="stylesheet" href="{p}css/ads.css{v}">{extra}</head>"""
@@ -287,6 +290,11 @@ def sharelinks(url,title):
     return [("WhatsApp",f"https://wa.me/?text={tu}","wa"),("Telegram",f"https://t.me/share/url?url={u}&text={t}","tg"),("X",f"https://twitter.com/intent/tweet?text={t}&url={u}","x"),("Facebook",f"https://www.facebook.com/sharer/sharer.php?u={u}","fb"),("Email",f"mailto:?subject={t}&body={tu}","em")]
 from urllib.parse import quote as _q
 def _u(s): return _q(s,safe="")
+def art_meta(x):
+    m=""
+    if x.get("published_at"): m+=f'<meta property="article:published_time" content="{esc(x["published_at"])}">'
+    if x.get("updated_at"): m+=f'<meta property="article:modified_time" content="{esc(x["updated_at"])}">'
+    return m+f'<meta property="article:section" content="{esc(CATNAME[x["category"]])}">'
 def article(p,x,others,BASE,prev,nxt,allp,counts):
     k=x["category"]; key=f'{k}/{x["slug"]}'; canon=x["_canon"]; ex=x["_ex"]; m=x["_m"]
     ld=ldj({"@context":"https://schema.org","@graph":[
@@ -306,7 +314,7 @@ def article(p,x,others,BASE,prev,nxt,allp,counts):
         return f'<a class="bl-pn-a {cls}" href="{p}{o["category"]}/{o["slug"]}" rel="{"prev" if left else "next"}"><small>{arrow if left else ""}{lab}{arrow if not left else ""}</small><b>{esc(o["title"])}</b><span>{esc(CATNAME[o["category"]])}</span></a>'
     kwm=(f'<meta name="keywords" content="{esc(", ".join(x["_kw"]))}">'+"".join(f'<meta property="article:tag" content="{esc(t)}">' for t in x["_kw"])) if x.get("_kw") else ""
     tags=('<p class="bl-tags" aria-label="Topik terkait">'+"".join(f'<a href="{p}?q={_u(t)}" rel="nofollow">{esc(t)}</a>' for t in x["_kw"])+'</p>') if x.get("_kw") else ""
-    return (head(p,f"{x['title']} – Blog GoWithDME",ex,canon,BASE,kwm+ld,"article")+top(p,k,counts,False)+
+    return (head(p,f"{x['title']} – Blog GoWithDME",ex,canon,BASE,art_meta(x)+kwm+ld,"article",x.get("_og"))+top(p,k,counts,False)+
       f'<div class="bl-prog" id="blProg" aria-hidden="true"><i></i></div>'
       f'<main class="wrap bl-main bl-art-wrap"><div class="bl-grid bl-grid-a">'
       f'<article class="bl-art bl-c-{k}" id="blArt" data-k="{key}" data-title="{esc(x["title"])}" data-url="{esc(x["_short"])}">'
@@ -337,15 +345,31 @@ def shortcode(x,used):
     L=5
     while c[:L] in used and used[c[:L]]!=key: L+=1
     used[c[:L]]=key; x["_code"]=c[:L]; return c[:L]
-def redirect_page(url,title,desc="",base=""):
-    u=esc(url); t=esc(title+" – Blog GoWithDME"); d=esc(desc); img=esc(f"{base}/assets/og-image.png")
+def redirect_page(url,title,desc="",base="",image=None):
+    u=esc(url); t=esc(title+" – Blog GoWithDME"); d=esc(desc); img=esc(image or f"{base}/assets/og-image.png")
     return (f'<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>{t}</title>'
             f'<meta name="description" content="{d}"><meta name="robots" content="noindex"><link rel="canonical" href="{u}">'
             f'<meta property="og:type" content="article"><meta property="og:site_name" content="Blog GoWithDME"><meta property="og:title" content="{t}">'
-            f'<meta property="og:description" content="{d}"><meta property="og:url" content="{u}"><meta property="og:image" content="{img}">'
+            f'<meta property="og:description" content="{d}"><meta property="og:url" content="{u}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{img}">'
             f'<meta http-equiv="refresh" content="0;url={u}"><script>location.replace("{u}"+location.hash)</script></head>'
             f'<body><p><a href="{u}">{esc(title)}</a></p></body></html>')
+def make_og_images(b,BASE,ok):
+    """Gambar preview tautan per tulisan -> assets/og/<sidik>.png (hanya dibuat bila belum ada). Gagal = pakai gambar umum."""
+    try:
+        import og
+    except Exception as e:
+        print("og: Pillow/og.py tidak tersedia, pakai gambar umum:",e); return
+    d=f"{b}/assets/og"; os.makedirs(d,exist_ok=True); pakai=set(); baru=0
+    for x in ok:
+        try:
+            n=og.nama(x["title"],CATNAME[x["category"]])+".png"; f=f"{d}/{n}"
+            if not os.path.exists(f): og.buat(x["title"],CATNAME[x["category"]],f); baru+=1
+            pakai.add(n); x["_og"]=f"{BASE}/assets/og/{n}"
+        except Exception as e: print("og: gagal untuk",x.get("slug"),"->",e)
+    for f in os.listdir(d):  # buang gambar yatim (judul berubah / tulisan dihapus)
+        if f.endswith(".png") and f not in pakai: os.remove(f"{d}/{f}")
+    print(f"og: {len(pakai)} gambar preview ({baru} baru)")
 def build(ROOT,BASE,posts):
     """Tulis index.html, index.json, <kategori>/*.html di akar repo. Mengembalikan [(url,lastmod)] untuk sitemap."""
     b=ROOT
@@ -376,10 +400,11 @@ def build(ROOT,BASE,posts):
         if x.get("category") not in CATNAME or not re.match(r"^[a-z0-9]+(-[a-z0-9]+)*$",x.get("slug") or "") or not x.get("title") or not x.get("body"): print("lewati tulisan tidak valid:",x.get("slug")); continue
         h,kw=pull_keywords(render(x,BASE)); x["_kw"]=merge_tags(x.get("tags"),kw); x["_html"]=add_ids(h); x["_ex"]=excerpt(x["_html"]); x["_m"]=mins(x["_html"]); x["_canon"]=f"{BASE}/{x['category']}/{x['slug']}"; x["_short"]=f"{BASE}/p/{shortcode(x,used)}"; ok.append(x)
     ok.sort(key=lambda x:x.get("published_at") or "",reverse=True)
+    make_og_images(b,BASE,ok)
     counts={}
     for x in ok: counts[x["category"]]=counts.get(x["category"],0)+1
     urls=[]
-    for x in ok: open(f"{b}/p/{x['_code']}.html","w",encoding="utf-8").write(redirect_page(x["_canon"],x["title"],x["_ex"],BASE))
+    for x in ok: open(f"{b}/p/{x['_code']}.html","w",encoding="utf-8").write(redirect_page(x["_canon"],x["title"],x["_ex"],BASE,x.get("_og")))
     # indeks ringan untuk pencarian, "Terpopuler", navigasi di browser, dan pencarian di situs utama (tanpa isi tulisan)
     idx={"v":1,"posts":[{"k":f'{x["category"]}/{x["slug"]}',"t":x["title"],"c":x["category"],"d":(x.get("published_at") or "")[:19],"m":x["_m"],"x":x["_ex"][:140]} for x in ok[:300]]}
     open(b+"/index.json","w",encoding="utf-8").write(json.dumps(idx,ensure_ascii=False,separators=(",",":")))

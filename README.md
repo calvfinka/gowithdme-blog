@@ -34,3 +34,6 @@ npm test ; npm run lint
 - Tautan internal di dalam isi tulisan lama (`/blog/...`, `https://gowithdme.com/blog/...`, `/id/...`) diperbaiki otomatis saat build (`fix_links` di `tools/blog.py`) dan di pembaca langsung (`fixHref` di `js/blog-live.js`).
 - Beda subdomain = beda origin: tema terang/gelap dan pilihan lain di `localStorage` tidak terbagi dengan situs utama. Service worker/PWA tidak dipasang di blog.
 - SQL skema (`supabase/schema_blog*.sql`, `schema_arsip.sql`, `schema_iklan.sql`) hanya salinan rujukan; basis data tetap satu proyek Supabase yang sama.
+
+## Gambar preview tautan (X/WhatsApp/Telegram)
+Tiap tulisan otomatis punya gambar preview 1200x630 sendiri (judul + kategori, gaya GWM) di `assets/og/<sidik>.png`, dibuat oleh `tools/og.py` (butuh Pillow; font di `tools/fonts/`). Dibuat ulang hanya bila judul/kategori berubah; bila Pillow tidak ada, halaman memakai `assets/og-image.png`. Halaman pendek `/p/<kode>` memakai gambar yang sama.
