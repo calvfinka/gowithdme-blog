@@ -5,7 +5,7 @@
 import os,hashlib
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(os.path.join(HERE,".."))
 W,H=1200,630
-DESAIN="v1"  # naikkan bila tampilan diubah -> semua gambar dibuat ulang
+DESAIN="v2"  # naikkan bila tampilan diubah -> semua gambar dibuat ulang
 def _font(name,size):
     from PIL import ImageFont
     return ImageFont.truetype(os.path.join(HERE,"fonts",name),size)
@@ -19,45 +19,56 @@ def _wrap(d,text,font,maxw):
         else: out.append(cur);cur=w
     if cur: out.append(cur)
     return out
+GELAP,HIJAU,ORANYE,MUDA=(7,48,37),(15,92,72),(228,80,26),(190,214,205)
+def _g(d,cx,cy,r,w,putih,oranye):
+    """Huruf G logo (sama dengan assets/favicon.svg): busur putih + garis oranye, ujung membulat."""
+    from math import cos,sin,radians
+    d.arc((cx-r-w/2,cy-r-w/2,cx+r+w/2,cy+r+w/2),0,330,fill=putih,width=int(w))
+    titik=lambda x,y,c: d.ellipse((x-w/2,y-w/2,x+w/2,y+w/2),fill=c)
+    titik(cx+r*cos(radians(330)),cy+r*sin(radians(330)),putih)
+    d.line((cx,cy,cx+r,cy),fill=oranye,width=int(w)); titik(cx,cy,oranye); titik(cx+r,cy,oranye)
+def _latar():
+    """Latar gradasi + cincin G samar di kanan, lalu logo dan nama merek di kiri atas. Digambar 2x agar tepi halus."""
+    from PIL import Image,ImageDraw
+    a=Image.new("RGB",(2,2)); a.putdata([GELAP,(10,66,51),(10,66,51),(17,98,76)])
+    img=a.resize((W*2,H*2),Image.BILINEAR).convert("RGBA")
+    lap=Image.new("RGBA",img.size,(0,0,0,0)); _g(ImageDraw.Draw(lap),2220,930,470,170,(255,255,255,13),(255,255,255,13))
+    img.alpha_composite(lap); d=ImageDraw.Draw(img)
+    d.rounded_rectangle((144,112,288,256),radius=34,fill=HIJAU,outline=(60,128,108),width=3)
+    _g(d,216,184,38,18,(255,255,255),ORANYE)
+    f=_font("Poppins-Bold.ttf",68); x=320
+    for t,c in (("GoWith",(255,255,255)),("DME",(255,112,60))):
+        d.text((x,184),t,font=f,fill=c,anchor="lm"); x+=d.textlength(t,font=f)
+    return img,d,x
+def _simpan(img,dest):
+    from PIL import Image
+    os.makedirs(os.path.dirname(dest) or ".",exist_ok=True)
+    img.convert("RGB").resize((W,H),Image.LANCZOS).save(dest,"PNG",optimize=True); return True
+def _alamat(d,teks):
+    f=_font("Poppins-Medium.ttf",46); d.text((W*2-144,184),teks,font=f,fill=MUDA,anchor="rm")
+def umum(dest,baris,sub,alamat):
+    """Gambar bawaan situs (beranda dan halaman tanpa gambar sendiri). Pojok kiri bawah kosong: tertutup label judul di X."""
+    img,d,_=_latar(); _alamat(d,alamat)
+    f=_font("Poppins-Bold.ttf",148); y=370
+    for ln in baris: d.text((140,y),ln,font=f,fill=(255,255,255)); y+=182
+    d.rounded_rectangle((144,y+48,304,y+64),radius=8,fill=ORANYE)
+    d.text((144,y+112),sub,font=_font("Poppins-Medium.ttf",54),fill=MUDA)
+    return _simpan(img,dest)
 def buat(title,kategori,dest):
     """Tulis PNG ke dest. Mengembalikan True bila berhasil."""
-    from PIL import Image,ImageDraw
-    img=Image.new("RGB",(W,H),"#0E5A46"); px=img.load()
-    # gradasi hijau (sama nuansanya dengan og-image umum): kiri-atas gelap -> kanan-bawah sedikit lebih terang
-    for y in range(H):
-        for x in range(0,W):
-            t=(x/W*0.45+y/H*0.55)
-            px[x,y]=(int(8+t*8),int(66+t*34),int(52+t*24))
-    d=ImageDraw.Draw(img,"RGBA")
-    # pin lokasi samar (ciri GWM) di kanan
-    d.arc((860,70,1130,340),160,380,fill=(255,255,255,40),width=5)
-    d.line([(868,251),(995,560),(1122,251)],fill=(255,255,255,40),width=5,joint="curve")
-    # logo + nama blog
-    try:
-        lg=Image.open(os.path.join(ROOT,"assets","icon-192.png")).convert("RGBA").resize((76,76))
-        img.paste(lg,(64,56),lg)
-    except Exception: pass
-    d.text((158,62),"GWM Blog",font=_font("Poppins-Bold.ttf",30),fill="#FFFFFF")
-    d.text((158,102),"GOWITHDME",font=_font("Poppins-Medium.ttf",18),fill=(255,255,255,170))
-    # pil kategori (oranye)
-    kf=_font("Poppins-Bold.ttf",24); kt=kategori.upper()
-    kw=int(d.textlength(kt,font=kf))+44
-    d.rounded_rectangle((64,176,64+kw,226),radius=25,fill="#F5A623")
-    d.text((64+22,181),kt,font=kf,fill="#0B3D31")
-    # judul: sebesar mungkin, maks 4 baris, area y 250-505 (bawah dibiarkan kosong untuk label judul X di kiri-bawah)
-    maxw=1072; lines=[]
-    for size in (68,62,56,52,48,44):
+    img,d,x=_latar(); _alamat(d,"blog.gowithdme.com")
+    kf=_font("Poppins-Bold.ttf",44); kt=kategori.upper(); kw=d.textlength(kt,font=kf)+80
+    d.rounded_rectangle((144,350,144+kw,446),radius=48,fill=ORANYE)
+    d.text((184,398),kt,font=kf,fill=(255,255,255),anchor="lm")
+    maxw=W*2-288
+    for size in (136,124,112,100,92):
         f=_font("Poppins-Bold.ttf",size); lines=_wrap(d,title,f,maxw)
-        if len(lines)*int(size*1.22)<=255 and len(lines)<=4: break
+        if len(lines)<=3 and len(lines)*int(size*1.22)<=510: break
     else:
-        f=_font("Poppins-Bold.ttf",44); lines=_wrap(d,title,f,maxw)[:4]
-        while d.textlength(lines[-1]+"…",font=f)>maxw: lines[-1]=lines[-1].rsplit(" ",1)[0] if " " in lines[-1] else lines[-1][:-1]
-        lines[-1]+="…"
-    lh=int(f.size*1.22); y=248
-    for ln in lines: d.text((64,y),ln,font=f,fill="#FFFFFF"); y+=lh
-    d.rectangle((64,y+22,64+90,y+28),fill="#F5A623")
-    # alamat di kanan-bawah
-    af=_font("Poppins-Medium.ttf",26); at="blog.gowithdme.com"
-    d.text((W-64-d.textlength(at,font=af),H-70),at,font=af,fill="#F5A623")
-    os.makedirs(os.path.dirname(dest),exist_ok=True)
-    img.save(dest,"PNG",optimize=True); return True
+        if len(lines)>4:
+            lines=lines[:4]
+            while d.textlength(lines[-1]+"…",font=f)>maxw and " " in lines[-1]: lines[-1]=lines[-1].rsplit(" ",1)[0]
+            lines[-1]+="…"
+    lh=int(f.size*1.22); y=490
+    for ln in lines: d.text((140,y),ln,font=f,fill=(255,255,255)); y+=lh
+    return _simpan(img,dest)

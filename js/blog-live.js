@@ -78,6 +78,8 @@
   function mins(body,isHtml,title){return Math.max(1,Math.round(plainOf(prep(body,isHtml,title).html).split(/\s+/).length/200))}
   function ub(k){return encodeURIComponent(k)}
   function liveUrl(p){return ROOT + "?cat=" + ub(p.category) + "&post=" + ub(p.slug)}
+  /* alamat yang DIBAGIKAN: alamat bersih /<kategori>/<alamat>, karena hanya halaman itu yang punya gambar preview sendiri. ?cat=&post= terbaca sebagai beranda. */
+  function shareUrl(p){return ROOT + ub(p.category) + "/" + ub(p.slug)}
 
   function openReader(p){
     var main = document.querySelector("main.bl-main");
@@ -92,10 +94,10 @@
     sm('meta[property="og:url"]', "content", stat); sm('meta[property="og:type"]', "content", "article");
     document.body.classList.add("bl-reading");
     shown = location.pathname + location.search;
-    var shr = [["WhatsApp","https://wa.me/?text="+encodeURIComponent(p.title+" "+url),"wa"],["Telegram","https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(p.title),"tg"],["X","https://twitter.com/intent/tweet?text="+encodeURIComponent(p.title)+"&url="+encodeURIComponent(url),"x"],["Facebook","https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url),"fb"]]
+    var shr = [["WhatsApp","https://wa.me/?text="+encodeURIComponent(p.title+" "+stat),"wa"],["Telegram","https://t.me/share/url?url="+encodeURIComponent(stat)+"&text="+encodeURIComponent(p.title),"tg"],["X","https://twitter.com/intent/tweet?text="+encodeURIComponent(p.title)+"&url="+encodeURIComponent(stat),"x"],["Facebook","https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(stat),"fb"]]
       .map(function(l){return '<a class="bl-sb bl-sb-'+l[2]+'" target="_blank" rel="noopener noreferrer" href="'+esc(l[1])+'">'+l[0]+'</a>'}).join("");
     main.className = "wrap bl-main bl-art-wrap";
-    main.innerHTML = '<div class="bl-grid bl-grid-a"><article class="bl-art bl-c-'+esc(p.category)+'" id="blArt" data-k="'+esc(key)+'" data-title="'+esc(p.title)+'" data-url="'+esc(url)+'">' +
+    main.innerHTML = '<div class="bl-grid bl-grid-a"><article class="bl-art bl-c-'+esc(p.category)+'" id="blArt" data-k="'+esc(key)+'" data-title="'+esc(p.title)+'" data-url="'+esc(stat)+'">' +
       '<nav class="bl-bc"><a href="'+ROOT+'">Blog</a><span>›</span><a href="'+ROOT+esc(p.category)+'/">'+esc(cn)+'</a></nav>' +
       '<a class="bl-badge" href="'+ROOT+esc(p.category)+'/">'+ic(p.category)+esc(cn)+'</a><h1>'+esc(p.title)+'</h1>' +
       '<div class="bl-by"><a class="bl-av bl-av-img bl-av-brand" href="'+ROOT+'tentang" tabindex="-1" aria-hidden="true"><img src="/assets/favicon.svg" alt="" width="40" height="40" decoding="async"></a><div><b><a class="bl-au" href="'+ROOT+'tentang">GoWithDME</a></b><span>'+fd(p.published_at)+' · '+m+' menit baca</span></div></div>' +
@@ -148,7 +150,7 @@
         '<div class="bl-cb"><p class="bl-bd"><a class="bl-badge" href="'+ROOT+esc(p.category)+'/">'+ic(p.category)+esc(cn)+'</a><time>'+fd(p.published_at)+'</time></p>' +
         '<h2><a href="'+u+'">'+esc(p.title)+'</a></h2><p class="bl-ex">'+esc(snippet(p.body, p.is_html, p.title))+'</p>' +
         '<p class="bl-ft"><span class="bl-s">'+ic("clock")+m+' mnt baca</span><span class="bl-s bl-sv" hidden>'+ic("eye")+'<b data-v></b></span><span class="bl-s bl-sc" hidden>'+ic("chat")+'<b data-c></b></span><span class="bl-s bl-sl" hidden>'+ic("heart")+'<b data-l></b></span>' +
-        '<button type="button" class="bl-ib bl-sh2" data-share="'+esc(u)+'" data-title="'+esc(p.title)+'" aria-label="Bagikan tulisan">'+ic("share")+'</button></p></div>';
+        '<button type="button" class="bl-ib bl-sh2" data-share="'+esc(shareUrl(p))+'" data-title="'+esc(p.title)+'" aria-label="Bagikan tulisan">'+ic("share")+'</button></p></div>';
       art.querySelector("h2 a").addEventListener("click", function(e){ e.preventDefault(); history.pushState(null, "", u); openReader(p); });
       art.querySelector(".bl-th").addEventListener("click", function(e){ e.preventDefault(); history.pushState(null, "", u); openReader(p); });
       var d = (p.published_at || "").slice(0, 19), before = null;

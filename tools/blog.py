@@ -186,7 +186,7 @@ def mins(h): return max(1,round(len(plain(h).split())/200))
 # ---- halaman ----
 def head(p,title,desc,canon,BASE,extra="",otype="website",image=None):
     v=f"?v={VER}" if VER else ""
-    img=esc(image or f"{BASE}/assets/og-image.png")
+    img=esc(image or f"{BASE}/assets/og-image.png?v=2")
     return f"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
@@ -340,7 +340,7 @@ def shortcode(x,used):
     while c[:L] in used and used[c[:L]]!=key: L+=1
     used[c[:L]]=key; x["_code"]=c[:L]; return c[:L]
 def redirect_page(url,title,desc="",base="",image=None):
-    u=esc(url); t=esc(title+" – Blog GoWithDME"); d=esc(desc); img=esc(image or f"{base}/assets/og-image.png")
+    u=esc(url); t=esc(title+" – Blog GoWithDME"); d=esc(desc); img=esc(image or f"{base}/assets/og-image.png?v=2")
     return (f'<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>{t}</title>'
             f'<meta name="description" content="{d}"><meta name="robots" content="noindex"><link rel="canonical" href="{u}">'
             f'<meta property="og:type" content="article"><meta property="og:site_name" content="Blog GoWithDME"><meta property="og:title" content="{t}">'
