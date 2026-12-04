@@ -1,15 +1,196 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0E5A46"><meta name="robots" content="noindex">
-<title>Halaman tidak ditemukan – Blog GoWithDME</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memuat… – GoWithDME</title><meta name="robots" content="noindex">
+<!-- 404.html: GitHub Pages menampilkan file ini untuk alamat yang belum ada.
+     Untuk alamat blog/<kategori>/<alamat>, tulisan terbit dibaca langsung dari Supabase,
+     jadi tulisan baru bisa dibuka sebelum sinkron membuat halaman statisnya.
+     Aturan render HARUS sama dengan tools/blog.py dan js/admin-blog.js. -->
 <script>
-/* 404.html: GitHub Pages menampilkannya untuk alamat yang belum ada. Alamat /<kategori>/<alamat> yang belum punya halaman statis
-   (tulisan yang baru terbit, sebelum "Sinkron blog" selesai) dibuka lewat pembaca langsung di beranda (/?cat=&post=), yang membaca Supabase.
-   Juga melayani /404.html?blog=<kategori>/<alamat> (dipakai tombol "Lihat" di admin). */
+/* Blog pindah ke blog.gowithdme.com. Alamat /blog/... yang tidak punya halaman pengalih (mis. tulisan yang terbit tepat sebelum pindah)
+   dan /404.html?blog=<kategori>/<alamat> (tombol "Lihat" admin lama) diteruskan ke sana. Hanya di domain produksi. */
 (function(){
-var C="berita opini gaya-hidup hiburan wisata teknologi tips panduan-konser tips-gunung review komunitas".split(" ");
-var m=location.pathname.match(/^\/([a-z0-9-]+)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/)||location.search.match(/[?&]blog=([a-z0-9-]+)(?:%2F|\/)([a-z0-9]+(?:-[a-z0-9]+)*)/);
-if(m&&C.indexOf(m[1])>-1&&!/\.[a-z0-9]+$/i.test(location.pathname))location.replace("/?cat="+m[1]+"&post="+m[2]);
+var h=location.hostname;if(h!=="gowithdme.com"&&h!=="www.gowithdme.com")return;
+var m=location.pathname.match(/^\/blog(?:\/(.*))?$/),q=location.search.match(/[?&]blog=([a-z0-9-]+)(?:%2F|\/)([a-z0-9]+(?:-[a-z0-9]+)*)/);
+if(m)location.replace("https://blog.gowithdme.com/"+(m[1]||"").replace(/\.html$/,"")+location.search+location.hash);
+else if(q)location.replace("https://blog.gowithdme.com/"+q[1]+"/"+q[2]);
 })();
 </script>
-
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#f6f8f7;color:#0d1110;font:16px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}main{max-width:440px;text-align:center}h1{margin:0 0 8px;font-size:22px}p{margin:0 0 24px;color:#4b5a55}nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}a{padding:12px 22px;border-radius:12px;border:1px solid #0e5a46;color:#0e5a46;text-decoration:none;font-weight:600}a.pri{background:#0e5a46;color:#fff}@media(prefers-color-scheme:dark){body{background:#0d1110;color:#eef3f1}p{color:#9db0a9}a{border-color:#34d399;color:#34d399}a.pri{background:#34d399;color:#05241a}}</style></head>
-<body><main><h1>Halaman tidak ditemukan</h1><p>Tulisan yang kamu cari mungkin sudah dipindahkan atau dihapus.</p><nav><a class="pri" href="/">Ke Blog</a><a href="https://gowithdme.com/id/">GoWithDME</a></nav></main></body></html>
+<script>
+(function(){
+var P=location.pathname,M=P.match(/^(.*\/)blog\/([a-z0-9-]+)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);
+/* Cadangan: /404.html?blog=<kategori>/<alamat> membuka tulisan terbit langsung dari Supabase (dipakai tombol Lihat di admin saat host tidak menyajikan 404.html di alamat permanen). */
+if(!M){var Q=(location.search.match(/[?&]blog=([a-z0-9-]+)(?:%2F|\/)([a-z0-9]+(?:-[a-z0-9]+)*)/)||0);if(Q){var RB=P.replace(/[^\/]*$/,"");M=[0,RB,Q[1],Q[2]];P=RB}}
+var BASE=M?M[1]:(P.match(/^\/[^\/]+\//)&&location.hostname.slice(-10)==="github.io"?P.match(/^\/[^\/]+\//)[0]:"/");
+window.__B=BASE;window.__M=M;
+document.write('<script src="'+BASE+'js/theme.js"><\/script><link rel="stylesheet" href="'+BASE+'css/style.css"><link rel="stylesheet" href="'+BASE+'css/blog.css"><link rel="icon" href="'+BASE+'assets/favicon.svg" type="image/svg+xml">');
+})();
+</script><script>/*artis-pindah*/(function(){var m=location.pathname.match(/\/(id|en)\/a(?:\/([a-z0-9-]*))?\/?$/);if(m)location.replace("https://artis.gowithdme.com/"+m[1]+"/"+(m[2]&&m[2]!=="index"?m[2]:"")+location.search+location.hash)})()</script></head>
+<body class="bl"><div id="app"></div>
+<script>
+(function(){
+var B=window.__B,M=window.__M,app=document.getElementById("app");
+var CATS=[["berita","Berita"],["opini","Opini & Cerita"],["gaya-hidup","Gaya Hidup"],["hiburan","Hiburan"],["wisata","Wisata"],["teknologi","Teknologi"],["tips","Tips & Panduan"],["panduan-konser","Panduan Konser"],["tips-gunung","Tips Gunung"],["review","Review"],["komunitas","Komunitas"]],CN={};
+CATS.forEach(function(c){CN[c[0]]=c[1]});
+var MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#x27;"}[c]})}
+function fd(s){var t=Date.parse(s);if(isNaN(t))return"";var d=new Date(t+7*36e5);return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+d.getUTCFullYear()}
+/* ---- mode Teks ---- */
+function inl(t){return t.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" rel="noopener nofollow">$1</a>')}
+function t2h(b){var out=[],para=[],lst=[];
+  function fp(){if(para.length){out.push("<p>"+para.map(function(x){return inl(esc(x))}).join("<br>")+"</p>");para=[]}}
+  function fl(){if(lst.length){out.push("<ul>"+lst.map(function(x){return"<li>"+inl(esc(x))+"</li>"}).join("")+"</ul>");lst=[]}}
+  b.replace(/\r\n?/g,"\n").split("\n").forEach(function(line){
+    if(!line.trim()){fp();fl()}
+    else if(line.indexOf("## ")===0){fp();fl();out.push("<h2>"+inl(esc(line.slice(3).trim()))+"</h2>")}
+    else if(line.indexOf("### ")===0){fp();fl();out.push("<h3>"+inl(esc(line.slice(4).trim()))+"</h3>")}
+    else if(line.indexOf("- ")===0){fp();lst.push(line.slice(2).trim())}
+    else{fl();para.push(line.trim())}});
+  fp();fl();return out.join("")}
+/* ---- mode HTML ---- */
+var OK={P:1,BR:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,STRONG:1,B:1,EM:1,I:1,U:1,A:1,BLOCKQUOTE:1,CODE:1,PRE:1,HR:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TH:1,TD:1},
+    DROP={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,TEMPLATE:1,NOSCRIPT:1,SVG:1,MATH:1,FORM:1,TEXTAREA:1,SELECT:1,BUTTON:1,HEAD:1,TITLE:1};
+function safeHref(v){v=String(v||"").replace(/[\x00-\x20]+/g,"");return/^(https?:\/\/|mailto:|\/|#|\.\/|\.\.\/)/i.test(v)?v:""}
+function walk(n){if(n.nodeType===3)return esc(n.nodeValue);if(n.nodeType!==1)return"";var t=n.tagName;if(DROP[t])return"";
+  var inner=[].map.call(n.childNodes,walk).join("");if(!OK[t])return inner;t=t.toLowerCase();
+  if(t==="br"||t==="hr")return"<"+t+">";
+  if(t==="a"){var h=safeHref(n.getAttribute("href"));return h?'<a href="'+esc(h)+'" rel="noopener nofollow">'+inner+"</a>":"<a>"+inner+"</a>"}
+  return"<"+t+">"+inner+"</"+t+">"}
+function sanitize(h){return walk(new DOMParser().parseFromString("<body>"+h+"</body>","text/html").body)}
+/* ---- kerangka halaman ---- */
+function top(cur){
+  var chips='<a href="'+B+'blog/">Semua</a>'+CATS.map(function(c){return'<a href="'+B+'blog/'+c[0]+'/"'+(cur===c[0]?' aria-current="page"':"")+">"+esc(c[1])+"</a>"}).join("");
+  return'<header class="bl-top"><div class="wrap"><a class="logo" href="'+B+'id/"><img src="'+B+'assets/favicon.svg" alt="" width="24" height="24">GoWithDME</a><span class="sp"></span><a class="bl-l" href="'+B+'blog/">Blog</a><a class="bl-l" href="'+B+'id/event">Event</a><a class="bl-l" href="'+B+'id/gunung">Gunung</a></div></header><nav class="bl-cats wrap" aria-label="Kategori blog">'+chips+"</nav>"}
+var FOOT='<footer class="bl-foot wrap"><span>© GoWithDME</span><a href="'+B+'id/bantuan">Bantuan</a><a href="'+B+'id/terms">Syarat</a><a href="'+B+'id/privacy">Privasi</a></footer>';
+function show(cur,main,title,bare){document.title=title+" – GoWithDME";app.innerHTML=bare?'<main class="wrap bl-main">'+main+"</main>":top(cur)+'<main class="wrap bl-main">'+main+"</main>"+FOOT}
+var EN=/\/en\//.test(location.pathname),T=EN?{bub:["Oops, this","is not the trail","you were after."],h:"Page not found",s:"This address does not exist or has been moved.",retry:"Try again",b:"Go to blog",c:"Go to home",pw:"Play while you wait",play:"Play",more:"Explore GoWithDME",ev:"Events",gn:"Mountains",km:"Communities",
+ g1:"Hiking game",g2:"Taller mountain?",g3:"Tap the tickets",
+ go:"Tap or press Space to start",oops:"Slipped! Tap to retry",pz:"Paused – tap to resume",hi:"Best ",ps:"Passed ",
+ q:"Which mountain is taller?",ok:"Correct!",no:"Wrong! Tap to retry",st:"Streak ",tm:"Time ",sc:"Score ",again:"Play again",begin:"Start",tip:"Tap the ticket before it vanishes. 20 seconds."}:
+ {bub:["Waduh, ini","bukan jalur yang","kamu cari."],h:"Halaman tidak ditemukan",s:"Alamat ini tidak ada atau sudah dipindahkan.",retry:"Coba lagi",b:"Ke halaman blog",c:"Ke beranda",pw:"Main sambil menunggu",play:"Main",more:"Jelajahi GoWithDME",ev:"Event",gn:"Gunung",km:"Komunitas",
+ g1:"Game mendaki",g2:"Gunung mana lebih tinggi?",g3:"Ketuk tiket",
+ go:"Ketuk atau tekan spasi untuk mulai",oops:"Kepleset! Ketuk untuk mengulang",pz:"Jeda – ketuk untuk lanjut",hi:"Tertinggi ",ps:"Melewati ",
+ q:"Gunung mana yang lebih tinggi?",ok:"Benar!",no:"Salah! Ketuk untuk mengulang",st:"Beruntun ",tm:"Waktu ",sc:"Skor ",again:"Main lagi",begin:"Mulai",tip:"Ketuk tiket sebelum hilang. 20 detik."};
+var CSS='<style>.nf{max-width:560px;margin:0 auto;padding:8px 0 32px}.nf-brand{display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:700;color:inherit;text-decoration:none}.nf-hero{margin:0 0 18px;border-radius:18px;overflow:hidden}.nf-hero svg{display:block;width:100%;height:auto}.nf h1{font-size:22px;margin:8px 0 6px;text-align:center}.nf .bl-sub{text-align:center;margin:0 0 20px;color:var(--ink);opacity:.72;font-size:15px}.nf-act{display:flex;flex-direction:column;align-items:center;gap:10px}.nf-try{height:48px;padding:0 36px;border-radius:999px;border:0;background:var(--brand);color:var(--brand-ink);font:600 16px/1 inherit;font-family:inherit;cursor:pointer}.nf-lnk{font-size:14px}.nf hr{border:0;border-top:1px solid var(--line);margin:28px 0 22px}.nf h2{font-size:20px;margin:0 0 12px}.nf-g{display:flex;align-items:center;gap:14px;padding:10px 0}.nf-ic{flex:none;width:56px;height:56px;border-radius:14px;display:grid;place-items:center}.nf-ic svg{width:34px;height:34px}.nf-g b{flex:1;font-weight:500;font-size:16px}.nf-play{height:40px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--brand);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}.nf-play:hover{background:var(--line)}#pl{margin:14px 0 4px;padding:14px;border:1px solid var(--line);border-radius:14px}#pl[hidden]{display:none}.nf-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.nf-more a{padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;text-decoration:none;color:inherit}.nf-q{text-align:center}.nf-q p{margin:0 0 10px;font-weight:600}.nf-ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nf-ch button{padding:16px 8px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:600 15px/1.3 inherit;font-family:inherit;cursor:pointer}.nf-ch small{display:block;font-weight:400;opacity:.7;margin-top:4px}.nf-st{margin-top:10px;font-size:14px;text-align:center;min-height:20px}.nf-gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.nf-gr button{aspect-ratio:1;border:1px solid var(--line);border-radius:12px;background:transparent;font-size:0;cursor:pointer;padding:0}.nf-gr button.on{background:var(--accent);border-color:var(--accent)}.nf-gr button.on:after{content:"";display:block;margin:auto;width:60%;height:34%;background:#fff;clip-path:polygon(0 0,100% 0,100% 30%,88% 50%,100% 70%,100% 100%,0 100%,0 70%,12% 50%,0 30%)}</style>';
+function hero(){
+ var pine=function(x,y,k){return '<path transform="translate('+x+' '+y+') scale('+k+')" d="M0-46L13-24H6L19-4H3V6H-3V-4H-19L-6-24H-13Z" fill="#0B3D31"/>'};
+ var bub=T.bub.map(function(t,i){return '<text x="34" y="'+(150+i*21)+'">'+t+'</text>'}).join("");
+ return '<svg viewBox="0 0 390 300" role="img" aria-label="404. '+T.bub.join(" ")+'" font-family="Inter,system-ui,sans-serif">'+
+ '<defs><linearGradient id="nfs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B3D31"/><stop offset=".55" stop-color="#1B7A60"/><stop offset="1" stop-color="#F6C98B"/></linearGradient></defs>'+
+ '<rect width="390" height="300" fill="url(#nfs)"/>'+
+ '<g fill="#fff" opacity=".7"><circle cx="210" cy="26" r="1.6"/><circle cx="262" cy="52" r="1.2"/><circle cx="360" cy="22" r="1.4"/><circle cx="182" cy="66" r="1"/></g>'+
+ '<circle cx="318" cy="66" r="24" fill="#FFE2B0"/>'+
+ '<path d="M0 214L62 150L104 184L196 96L282 190L326 152L390 206V300H0Z" fill="#2C8A6D"/>'+
+ '<path d="M196 96L169 122L184 119L196 130L208 117L222 124Z" fill="#EAF5F0"/>'+
+ '<path d="M0 232Q90 196 190 226T390 218V300H0Z" fill="#146049"/>'+
+ pine(24,238,.9)+pine(52,246,.6)+pine(372,236,1)+pine(346,244,.65)+
+ '<path d="M0 262Q120 238 220 258T390 252V300H0Z" fill="#0E4C3B"/>'+
+ '<path d="M150 300C190 282 262 282 236 262C220 250 206 246 214 236" fill="none" stroke="#F6C98B" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>'+
+ '<path d="M286 266L322 214L360 266Z" fill="#E4501A"/><path d="M322 214L308 266H336Z" fill="#7A2A0E"/>'+
+ '<text x="24" y="92" font-size="76" font-weight="800" fill="#06281F" opacity=".45" transform="translate(4 4)">404</text><text x="24" y="92" font-size="76" font-weight="800" fill="#fff">404</text>'+
+ '<rect x="20" y="116" width="164" height="86" rx="14" fill="#fff"/><path d="M182 160L202 172L182 180Z" fill="#fff"/>'+
+ '<g font-size="15" font-weight="700" fill="#0B3D31">'+bub+'</g>'+
+ '<ellipse cx="232" cy="268" rx="36" ry="6" fill="#06281F" opacity=".35"/>'+
+ '<rect x="238" y="188" width="28" height="48" rx="11" fill="#E4501A"/><rect x="236" y="180" width="32" height="12" rx="6" fill="#B3401A"/>'+
+ '<path d="M224 230L218 264M242 230L248 264" stroke="#06281F" stroke-width="10" stroke-linecap="round"/>'+
+ '<rect x="214" y="186" width="36" height="50" rx="14" fill="#F4F7F5"/>'+
+ '<circle cx="231" cy="168" r="19" fill="#E9AD7F"/>'+
+ '<path d="M212 163a19 19 0 0 1 38 0z" fill="#E4501A"/><rect x="211" y="160" width="40" height="6" rx="3" fill="#B3401A"/><circle cx="231" cy="143" r="4.5" fill="#fff"/>'+
+ '<circle cx="224" cy="173" r="2.4" fill="#1D1D1F"/><circle cx="237" cy="173" r="2.4" fill="#1D1D1F"/><path d="M226 182q5-3 9 0" fill="none" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/>'+
+ '<path d="M219 200L208 214M246 200L240 216" stroke="#D5E4DD" stroke-width="7" stroke-linecap="round"/>'+
+ '<g transform="rotate(-6 222 217)"><rect x="198" y="204" width="48" height="28" rx="3" fill="#FFF3D6"/><path d="M214 204v28M230 204v28" stroke="#E0C99A"/><path d="M203 225q9-14 18-5t19-10" fill="none" stroke="#E4501A" stroke-width="2" stroke-dasharray="3 3"/></g>'+
+ '</svg>'}
+function ic(bg,svg){return '<span class="nf-ic" style="background:'+bg+'">'+svg+'</span>'}
+var I1='<svg viewBox="0 0 34 34" fill="none"><path d="M2 28 12 12l6 9 4-6 10 13z" fill="#fff"/><circle cx="26" cy="8" r="3.5" fill="#F5B416"/></svg>',
+    I2='<svg viewBox="0 0 34 34" fill="none"><path d="M3 29 17 5l14 24z" fill="#fff"/><path d="M12 15h10M8 22h18" stroke="#0E5A46" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    I3='<svg viewBox="0 0 34 34" fill="none"><path d="M3 8h28v6a3 3 0 0 0 0 6v6H3v-6a3 3 0 0 0 0-6z" fill="#fff"/><path d="M12 8v18" stroke="#B3401A" stroke-width="2" stroke-dasharray="3 3"/></svg>';
+function notFound(cur){
+ show(cur,CSS+'<div class="nf"><a class="nf-brand" href="'+B+(EN?"en/":"id/")+'"><img src="'+B+'assets/favicon.svg" alt="" width="28" height="28">GoWithDME</a><div class="nf-hero">'+hero()+'</div><h1>'+T.h+'</h1><p class="bl-sub">'+T.s+'</p><div class="nf-act"><button class="nf-try" id="nfr" type="button">'+T.retry+'</button><span class="nf-lnk"><a href="'+B+(EN?"en/":"id/")+'">'+T.c+'</a> · <a href="'+B+'blog/">'+T.b+'</a></span></div><hr><h2>'+T.pw+'</h2>'+
+  '<div class="nf-g">'+ic("linear-gradient(135deg,#0E5A46,#147A5C)",I1)+'<b>'+T.g1+'</b><button class="nf-play" data-g="1" type="button">'+T.play+'</button></div>'+
+  '<div class="nf-g">'+ic("linear-gradient(135deg,#2F6FB0,#1E4F86)",I2)+'<b>'+T.g2+'</b><button class="nf-play" data-g="2" type="button">'+T.play+'</button></div>'+
+  '<div class="nf-g">'+ic("linear-gradient(135deg,#E4501A,#B3401A)",I3)+'<b>'+T.g3+'</b><button class="nf-play" data-g="3" type="button">'+T.play+'</button></div>'+
+  '<div id="pl" hidden></div><h2 style="margin-top:26px">'+T.more+'</h2><div class="nf-more"><a href="'+B+'id/event">'+T.ev+'</a><a href="'+B+'id/gunung">'+T.gn+'</a><a href="'+B+'id/komunitas">'+T.km+'</a></div></div>',T.h,1);
+ document.getElementById("nfr").onclick=function(){location.reload()};
+ var pl=document.getElementById("pl"),started=0,stop=null;
+ pl.innerHTML='<div id="p1" hidden><canvas id="g" style="display:block;width:100%;max-width:560px;aspect-ratio:10/3;margin:0 auto;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none" role="img" aria-label="'+T.g1+'"></canvas></div><div id="p2" hidden></div><div id="p3" hidden></div>';
+ [].forEach.call(document.querySelectorAll(".nf-play"),function(b){b.onclick=function(){if(stop){stop();stop=null}var g=b.dataset.g;pl.hidden=false;
+  for(var k=1;k<4;k++)document.getElementById("p"+k).hidden=(k!=g);
+  if(g==="1"){if(!started){started=1;game()}}
+  else if(g==="2")stop=quiz(document.getElementById("p2"));else stop=tiket(document.getElementById("p3"));
+  pl.scrollIntoView({block:"nearest",behavior:"smooth"})}})}
+var GM=[["Salak",2211],["Bromo",2329],["Prau",2565],["Papandayan",2665],["Merapi",2930],["Gede",2958],["Pangrango",3019],["Ciremai",3078],["Sindoro",3153],["Merbabu",3145],["Lawu",3265],["Raung",3332],["Arjuno",3339],["Sumbing",3371],["Slamet",3428],["Semeru",3676],["Rinjani",3726],["Kerinci",3805]];
+function quiz(box){var sc=0,hi=0,a,b,dead=0;try{hi=+localStorage.gwmq||0}catch(e){}
+ function pick(){a=GM[Math.random()*GM.length|0];do{b=GM[Math.random()*GM.length|0]}while(b===a||b[1]===a[1])}
+ function draw(m){box.innerHTML='<div class="nf-q"><p>'+T.q+'</p><div class="nf-ch"><button data-i="0">'+esc(a[0])+(dead?"<small>"+a[1]+" mdpl</small>":"")+'</button><button data-i="1">'+esc(b[0])+(dead?"<small>"+b[1]+" mdpl</small>":"")+'</button></div><div class="nf-st">'+(m||"")+" "+T.st+sc+(hi?" · "+T.hi+hi:"")+'</div></div>'}
+ function click(e){var t=e.target.closest("button");if(!t)return;if(dead){dead=0;sc=0;pick();draw();return}
+  var w=(+t.dataset.i===0?a[1]>b[1]:b[1]>a[1]);
+  if(w){sc++;if(sc>hi){hi=sc;try{localStorage.gwmq=hi}catch(x){}}pick();draw(T.ok)}else{dead=1;draw(T.no)}}
+ box.onclick=click;pick();draw();return function(){box.onclick=null}}
+function tiket(box){var sc=0,t=20,cell=-1,run=0,iv,tm,hi=0;try{hi=+localStorage.gwmt||0}catch(e){}
+ function grid(){var h="";for(var i=0;i<16;i++)h+='<button data-i="'+i+'"'+(i===cell?' class="on"':"")+' type="button" aria-label="'+T.g3+'"></button>';return h}
+ function draw(m){box.innerHTML='<div class="nf-q"><p>'+(run?T.tip:m||T.tip)+'</p></div><div class="nf-gr">'+grid()+'</div><div class="nf-st">'+T.sc+sc+" · "+T.tm+t+(hi?" · "+T.hi+hi:"")+'</div>'+(run?"":'<div class="nf-st"><button class="nf-play" data-s="1" type="button">'+(sc?T.again:T.begin)+'</button></div>')}
+ function next(){var n;do{n=Math.random()*16|0}while(n===cell);cell=n;draw()}
+ function end(){run=0;clearInterval(iv);clearInterval(tm);cell=-1;if(sc>hi){hi=sc;try{localStorage.gwmt=hi}catch(e){}}draw(T.sc+sc)}
+ box.onclick=function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.s){sc=0;t=20;run=1;next();iv=setInterval(next,900);tm=setInterval(function(){t--;if(t<=0)end();else draw()},1e3);return}
+  if(run&&+b.dataset.i===cell){sc++;clearInterval(iv);next();iv=setInterval(next,900)}};
+ draw();return function(){run=0;clearInterval(iv);clearInterval(tm);box.onclick=null}}
+/* game mini: pendaki berlari ke puncak. Lompat batu, merunduk di bawah burung; skor dalam mdpl */
+function game(){
+var c=document.getElementById("g");if(!c||!c.getContext)return;
+var W=600,H=180,G=H-26,d=Math.min(window.devicePixelRatio||1,2),x=c.getContext("2d");c.width=W*d;c.height=H*d;x.scale(d,d);
+var MT=[[2565,"Prau"],[2665,"Papandayan"],[2958,"Gede"],[3145,"Merbabu"],[3676,"Semeru"]];
+var ink,br,y,v,o,nx,sp,sc,dx,dk,ms,mt,st=0,last=0,over=0,hi=0;try{hi=+localStorage.gwmhi||0}catch(e){}
+function col(){ink=getComputedStyle(document.body).color;br=(getComputedStyle(document.documentElement).getPropertyValue("--brand")||"").trim()||"#0E5A46"}
+function reset(){col();y=G;v=0;o=[];nx=320;sp=240;sc=0;dx=0;dk=0;ms="";mt=0}
+function say(t,k){x.globalAlpha=1;x.fillStyle=ink;x.font="600 15px sans-serif";x.textAlign="center";x.fillText(t,W/2,k||64)}
+function ridge(k,a,al,off){x.globalAlpha=al;x.fillStyle=br;x.beginPath();x.moveTo(0,G);for(var i=0;i<=W;i+=8){var t=(i+off)*k;x.lineTo(i,G-a*(.18+.6*Math.abs(Math.sin(t))+.22*Math.abs(Math.sin(t*2.3+1))))}x.lineTo(W,G);x.fill()}
+function hiker(){var u=dk&&y>=G,f=y<G?5:Math.sin(sc*.5)*6;x.globalAlpha=1;x.strokeStyle=x.fillStyle=ink;x.lineWidth=3;x.lineCap="round";
+ var h=u?10:22;x.beginPath();x.arc(u?55:51,y-h-5,4,0,7);x.fill();
+ x.beginPath();x.moveTo(51,y-h);x.lineTo(u?47:51,y-(u?4:10));x.moveTo(51,y-(u?4:10));x.lineTo(51+f,y);x.moveTo(51,y-(u?4:10));x.lineTo(51-f,y);x.stroke();
+ x.fillStyle=br;x.fillRect(u?42:44,y-h+1,6,u?8:10)}
+function draw(){x.clearRect(0,0,W,H);
+ x.globalAlpha=.6;x.fillStyle="#F2A33A";x.beginPath();x.arc(W-80,100-Math.min(sc/50,62),15,0,7);x.fill();
+ ridge(.011,92,.12,dx*.08);ridge(.02,54,.2,dx*.25);
+ x.globalAlpha=.3;x.fillStyle=ink;x.fillRect(0,G,W,1);for(var i=0;i<9;i++)x.fillRect(((i*80-dx)%W+W)%W,G+9,16,1.5);
+ o.forEach(function(b){if(b.f){x.globalAlpha=1;x.fillStyle=ink;var w=Math.sin(dx*.05)*5;x.beginPath();x.moveTo(b.x,b.y);x.lineTo(b.x+11,b.y-4-w);x.lineTo(b.x+22,b.y);x.lineTo(b.x+11,b.y-w*.3+2);x.fill()}
+  else{x.globalAlpha=1;x.fillStyle=br;x.beginPath();x.moveTo(b.x,G);x.lineTo(b.x+b.w*.45,G-b.h);x.lineTo(b.x+b.w,G);x.fill()}});
+ hiker();x.fillStyle=ink;x.globalAlpha=.9;x.font="13px sans-serif";x.textAlign="right";x.fillText((hi?T.hi+hi+" \u00b7 ":"")+Math.floor(sc)+" mdpl",W-8,18);
+ if(ms&&Date.now()<mt){x.textAlign="left";x.fillText(ms,8,18)}
+ if(st==0)say(T.go);if(st==2)say(T.oops);if(st==3)say(T.pz)}
+function hit(){var hh=dk&&y>=G?14:28,top=y-hh;for(var i=0;i<o.length;i++){var b=o[i];
+ if(b.f){if(58>b.x&&44<b.x+22&&top<b.y&&y>b.y-10)return 1}else if(58>b.x+b.w*.25&&44<b.x+b.w*.7&&y>G-b.h*.75)return 1}return 0}
+function loop(ts){if(st!=1)return;var t=Math.min((ts-(last||ts))/1e3,.05);last=ts;
+ v+=1500*t;y+=v*t;if(y>G){y=G;v=0}sp=Math.min(240+sc*.06,440);sc+=sp*t/3;dx+=sp*t;
+ o.forEach(function(b){b.x-=sp*t});o=o.filter(function(b){return b.x>-40});nx-=sp*t;
+ if(nx<=0){if(sc>250&&Math.random()<.3)o.push({x:W,f:1,y:G-24});else o.push({x:W,w:16+Math.random()*16,h:18+Math.random()*20});nx=300+Math.random()*240+sp*.4}
+ for(var i=0;i<MT.length;i++)if(sc>=MT[i][0]&&MT[i][0]>(c._m||0)){c._m=MT[i][0];ms=T.ps+MT[i][1]+" "+MT[i][0]+" mdpl";mt=Date.now()+2500}
+ if(hit()){st=2;over=Date.now();var s=Math.floor(sc);if(s>hi){hi=s;try{localStorage.gwmhi=s}catch(e){}}}
+ draw();if(st==1)requestAnimationFrame(loop)}
+function go(){reset();c._m=0;st=1;last=0;requestAnimationFrame(loop)}
+function act(){if(st==1){if(y>=G)v=-540}else if(st==3){st=1;last=0;requestAnimationFrame(loop)}else if(Date.now()-over>400)go()}
+function vis(){var r=c.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}
+c.addEventListener("pointerdown",function(e){e.preventDefault();var r=c.getBoundingClientRect();if(st==1&&(e.clientY-r.top)/r.height>.6)dk=1;else act()});
+["pointerup","pointercancel","pointerleave"].forEach(function(n){c.addEventListener(n,function(){dk=0})});
+document.addEventListener("keydown",function(e){var k=e.code;if(k=="Space"||k=="ArrowUp"||k=="KeyW"){if(vis()||st==1){e.preventDefault();if(!e.repeat)act()}}else if(k=="ArrowDown"||k=="KeyS"){if(vis()||st==1){e.preventDefault();dk=1}}});
+document.addEventListener("keyup",function(e){if(e.code=="ArrowDown"||e.code=="KeyS")dk=0});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&st==1){st=3;draw()}});
+reset();draw()}
+if(!M){notFound("");return}
+var cat=M[2],slug=M[3];
+if(!CN[cat]){notFound("");return}
+show(cat,'<p class="bl-sub">Memuat tulisan…</p>',"Memuat…");
+var s=document.createElement("script");s.src=B+"js/config.js";
+s.onerror=function(){notFound(cat)};
+s.onload=function(){
+  var C=window.IB_CONFIG||{};if(!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY){notFound(cat);return}
+  var u=C.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/blog_posts?select="+encodeURIComponent("title,slug,category,body,is_html,published_at")+"&status=eq.published&category=eq."+encodeURIComponent(cat)+"&slug=eq."+encodeURIComponent(slug)+"&limit=1";
+  fetch(u,{headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:"Bearer "+C.SUPABASE_ANON_KEY}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){
+    var x=rows&&rows[0];if(!x){notFound(cat);return}
+    var html=x.is_html?sanitize(x.body):t2h(x.body),words=html.replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length,mins=Math.max(1,Math.round(words/200));
+    show(cat,'<nav class="bl-bc"><a href="'+B+'blog/">Blog</a> › <a href="'+B+'blog/'+cat+'/">'+esc(CN[cat])+"</a></nav><article><h1>"+esc(x.title)+'</h1><p class="bl-meta"><span>'+esc(CN[cat])+"</span> · <time>"+fd(x.published_at)+"</time> · "+mins+' menit baca</p><div class="bl-body">'+html+'</div></article><p class="bl-cta"><a class="btn" href="'+B+'id/event">Lihat event terbaru</a></p>',x.title);
+    document.querySelector("main").className="wrap bl-main bl-art";
+  }).catch(function(){notFound(cat)});
+};
+document.head.appendChild(s);
+})();
+</script></body></html>
