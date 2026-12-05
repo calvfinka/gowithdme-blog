@@ -22,7 +22,7 @@ var P=location.pathname,M=P.match(/^(.*\/)blog\/([a-z0-9-]+)\/([a-z0-9]+(?:-[a-z
 if(!M){var Q=(location.search.match(/[?&]blog=([a-z0-9-]+)(?:%2F|\/)([a-z0-9]+(?:-[a-z0-9]+)*)/)||0);if(Q){var RB=P.replace(/[^\/]*$/,"");M=[0,RB,Q[1],Q[2]];P=RB}}
 var BASE=M?M[1]:(P.match(/^\/[^\/]+\//)&&location.hostname.slice(-10)==="github.io"?P.match(/^\/[^\/]+\//)[0]:"/");
 window.__B=BASE;window.__M=M;
-document.write('<script src="'+BASE+'js/theme.js"><\/script><link rel="stylesheet" href="'+BASE+'css/style.css"><link rel="stylesheet" href="'+BASE+'css/blog.css"><link rel="icon" href="'+BASE+'assets/favicon.svg" type="image/svg+xml">');
+document.write('<script src="'+BASE+'js/theme.js"><\/script><link rel="stylesheet" href="'+BASE+'css/style.css"><link rel="stylesheet" href="'+BASE+'css/blog.css"><link rel="icon" href="'+BASE+'assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="'+BASE+'assets/favicon-48.png?v=3" sizes="48x48" type="image/png"><link rel="shortcut icon" href="'+BASE+'favicon.ico?v=3"><link rel="apple-touch-icon" href="'+BASE+'assets/apple-touch-icon.png?v=3"><link rel="manifest" href="'+BASE+'site.webmanifest">');
 })();
 </script><script>/*artis-pindah*/(function(){var m=location.pathname.match(/\/(id|en)\/a(?:\/([a-z0-9-]*))?\/?$/);if(m)location.replace("https://artis.gowithdme.com/"+m[1]+"/"+(m[2]&&m[2]!=="index"?m[2]:"")+location.search+location.hash)})()</script></head>
 <body class="bl"><div id="app"></div>
