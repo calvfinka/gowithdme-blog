@@ -11,7 +11,7 @@ def ambil(cols):
     req=urllib.request.Request(f"{url}/rest/v1/blog_posts?{q}",headers={"apikey":key,"Authorization":"Bearer "+key})
     return json.load(urllib.request.urlopen(req,timeout=60))
 rows=None
-for extra in (",source_name,source_url,tags",",source_name,source_url",",tags",""):
+for extra in (",source_name,source_url,tags,description",",source_name,source_url,tags",",source_name,source_url",",tags",""):
     try: rows=ambil(BASE+extra); break
     except urllib.error.HTTPError as e:
         if e.code!=400: raise  # 400 = kolom belum ada (schema_blog_orisinalitas.sql atau schema_blog_tags.sql belum dijalankan)
