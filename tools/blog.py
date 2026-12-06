@@ -20,6 +20,7 @@ CATNAME={c[0]:c[1] for c in CATS}
 GROUPS=[("Kabar & Opini",["berita","opini"]),("Hiburan & Gaya Hidup",["hiburan","review","gaya-hidup"]),
         ("Wisata & Petualangan",["wisata","tips-gunung"]),("Teknologi",["teknologi"]),
         ("Panduan",["tips","panduan-konser"]),("Komunitas",["komunitas"])]
+TOPICS={}  # tag huruf kecil -> (alamat, nama, [tulisan]); hanya tag dengan >=3 tulisan, diisi build()
 VER=""  # diisi build() (cache-buster css/js)
 MAIN="https://gowithdme.com"  # situs utama (event, gunung, komunitas, bantuan): tautan ke sana selalu absolut
 WIB=timezone(timedelta(hours=7))
@@ -125,6 +126,8 @@ def excerpt(h,n=155):
     cut=t[:n]; m=None
     for m in re.finditer(r"[.!?](?=\s|$)",cut): pass
     if m and m.end()>=90: return cut[:m.end()]
+    m2=re.search(r"[.!?](?=\s|$)",t[n:200])  # kalimat pertama sedikit lebih panjang: lebih baik utuh daripada berakhir "…"
+    if m2 and n+m2.end()>=90: return t[:n+m2.end()]
     return cut.rsplit(" ",1)[0].rstrip(",.;:- ")+"…"
 _KW=re.compile(r"\s*<p>\s*(?:<(?:em|i)>\s*)?Kata kunci\s*:\s*(.*?)(?:</(?:em|i)>\s*)?</p>\s*$",re.S|re.I)
 def pull_keywords(h):
@@ -190,7 +193,7 @@ def head(p,title,desc,canon,BASE,extra="",otype="website",image=None):
     return f"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{esc(canon)}">
+<link rel="canonical" href="{esc(canon)}"><link rel="alternate" type="application/rss+xml" title="Blog GoWithDME" href="{BASE}/feed.xml">
 <meta property="og:type" content="{otype}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canon)}"><meta property="og:site_name" content="Blog GoWithDME"><meta property="og:locale" content="id_ID">
 <meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(title)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{esc(title)}">
@@ -227,18 +230,18 @@ def side_in(p,posts,counts,cur,pop=True):
             +(f'<section class="bl-box bl-topics-box"><h3>{ic("grid")}Topik</h3><ul class="bl-topics-l">{topics}</ul></section>' if topics else "")
             +f'<section class="bl-box bl-promo"><h3>Cari tontonan atau pendakian?</h3><p>Lihat jadwal konser, festival, dan open trip terbaru di GoWithDME.</p><a class="btn" href="{MAIN}/id/event">Lihat event</a> <a class="btn line" href="{MAIN}/id/gunung">Gunung</a></section>')
 def side(p,posts,counts,cur): return '<aside class="bl-side" aria-label="Samping">'+side_in(p,posts,counts,cur)+'</aside>'
-def listing(p,cur,posts,BASE,allp,counts):
-    name=CATNAME.get(cur,"Blog"); desc=next((d for k,n,d in CATS if k==cur),"Cerita, kabar, dan tips seputar hiburan, wisata, petualangan, gaya hidup, teknologi, dan banyak lagi.")
-    canon=f"{BASE}/"+(cur+"/" if cur else "")
+def listing(p,cur,posts,BASE,allp,counts,tname=None,tdesc=None,tcanon=None):
+    name=tname or CATNAME.get(cur,"Blog"); desc=tdesc or next((d for k,n,d in CATS if k==cur),"Cerita, kabar, dan tips seputar hiburan, wisata, petualangan, gaya hidup, teknologi, dan banyak lagi.")
+    canon=tcanon or f"{BASE}/"+(cur+"/" if cur else "")
     shown=posts[:30] if cur=="" else posts
     feed="".join(card(p,x) for x in shown) or '<p class="bl-empty">Belum ada tulisan di sini.</p>'
     ntopic=sum(1 for k,_,_ in CATS if counts.get(k))
     topics=""  # "Jelajahi topik" dihapus: daftar Topik di samping sudah cukup
     ld=ldj({"@context":"https://schema.org","@type":"CollectionPage","name":f"{name} – Blog GoWithDME","url":canon,"inLanguage":"id"})
-    hero=(f'<header class="bl-hero bl-c-{cur or "all"}"><div>{('<h1 class="sr">Blog</h1>' if cur=="" else f'<h1>{esc(name)}</h1>')}<p class="bl-sub">{esc(desc)}</p>'
+    hero=(f'<header class="bl-hero bl-c-{cur or "all"}"><div>{('<h1 class="sr">Blog</h1>' if cur=="" and not tname else f'<h1>{esc(name)}</h1>')}<p class="bl-sub">{esc(desc)}</p>'
           f'<p class="bl-kpi"><span><b>{len(posts)}</b> tulisan</span>'+(f'<span><b>{ntopic}</b> topik</span>' if cur=="" else "")+'<span class="bl-sv" hidden><b data-tv></b> kali dibaca</span></p></div>'
           f'<form class="bl-q" role="search" id="blQ" action="#" onsubmit="return false"><label class="sr" for="blQi">Cari tulisan</label>{ic("search")}<input id="blQi" type="search" placeholder="Cari tulisan, topik, atau kata kunci…" autocomplete="off" enterkeyhint="search"><button type="button" class="bl-ib" id="blQx" hidden aria-label="Hapus pencarian">{ic("x")}</button></form></header>')
-    bar=(f'<div class="bl-bar"><h2 class="bl-h2" id="blH">{"Tulisan terbaru" if cur=="" else "Semua tulisan"}</h2><div class="bl-seg" role="group" aria-label="Urutkan"><button type="button" class="on" data-sort="new" aria-pressed="true">Terbaru</button><button type="button" data-sort="pop" aria-pressed="false" hidden>Terpopuler</button></div></div>')
+    bar=(f'<div class="bl-bar"><h2 class="bl-h2" id="blH">{"Tulisan terbaru" if cur=="" and not tname else "Semua tulisan"}</h2><div class="bl-seg" role="group" aria-label="Urutkan"><button type="button" class="on" data-sort="new" aria-pressed="true">Terbaru</button><button type="button" data-sort="pop" aria-pressed="false" hidden>Terpopuler</button></div></div>')
     return (head(p,f"{name} – Blog GoWithDME",desc,canon,BASE,ld)+top(p,cur,counts)+
         f'<main class="wrap bl-main">{hero}<div class="bl-pop-strip" id="blStrip" hidden></div>{topics}'
         f'<div class="bl-grid"><div class="bl-col">{bar}<div class="bl-list bl-feed" id="blFeed">{feed}</div><div class="bl-list" id="blRes" hidden></div><p class="bl-empty" id="blNone" hidden>Tidak ada tulisan yang cocok. Coba kata kunci lain.</p>'
@@ -284,6 +287,19 @@ def sharelinks(url,title):
     return [("WhatsApp",f"https://wa.me/?text={tu}","wa"),("Telegram",f"https://t.me/share/url?url={u}&text={t}","tg"),("X",f"https://twitter.com/intent/tweet?text={t}&url={u}","x"),("Facebook",f"https://www.facebook.com/sharer/sharer.php?u={u}","fb"),("Email",f"mailto:?subject={t}&body={tu}","em")]
 from urllib.parse import quote as _q
 def _u(s): return _q(s,safe="")
+def upd(x):
+    a,b=pdate(x.get("published_at")),pdate(x.get("updated_at"))
+    if a and b and (b-a).days>=2: return f' · <time datetime="{b.date().isoformat()}">diperbarui {fdate(x.get("updated_at"))}</time>'
+    return ""
+def rss(BASE,ok):
+    from email.utils import format_datetime
+    it=""
+    for x in ok[:30]:
+        d=pdate(x.get("published_at"))
+        it+=(f'<item><title>{esc(x["title"])}</title><link>{esc(x["_canon"])}</link><guid isPermaLink="true">{esc(x["_canon"])}</guid>'
+             +(f'<pubDate>{format_datetime(d)}</pubDate>' if d else "")+f'<category>{esc(CATNAME[x["category"]])}</category><description>{esc(x["_ex"])}</description></item>')
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Blog GoWithDME</title>'
+            f'<link>{BASE}/</link><description>Cerita, kabar, dan tips seputar konser, gunung, komunitas, dan hiburan.</description><language>id</language>{it}</channel></rss>\n')
 def art_meta(x):
     m=""
     if x.get("published_at"): m+=f'<meta property="article:published_time" content="{esc(x["published_at"])}">'
@@ -307,7 +323,7 @@ def article(p,x,others,BASE,prev,nxt,allp,counts):
         arrow=ic(icon)
         return f'<a class="bl-pn-a {cls}" href="{p}{o["category"]}/{o["slug"]}" rel="{"prev" if left else "next"}"><small>{arrow if left else ""}{lab}{arrow if not left else ""}</small><b>{esc(o["title"])}</b><span>{esc(CATNAME[o["category"]])}</span></a>'
     kwm=(f'<meta name="keywords" content="{esc(", ".join(x["_kw"]))}">'+"".join(f'<meta property="article:tag" content="{esc(t)}">' for t in x["_kw"])) if x.get("_kw") else ""
-    tags=('<p class="bl-tags" aria-label="Topik terkait">'+"".join(f'<a href="{p}?q={_u(t)}" rel="nofollow">{esc(t)}</a>' for t in x["_kw"])+'</p>') if x.get("_kw") else ""
+    tags=('<p class="bl-tags" aria-label="Topik terkait">'+"".join((f'<a href="{p}topik/{TOPICS[t.lower()][0]}">{esc(t)}</a>' if t.lower() in TOPICS else f'<a href="{p}?q={_u(t)}" rel="nofollow">{esc(t)}</a>') for t in x["_kw"])+'</p>') if x.get("_kw") else ""
     return (head(p,f"{x['title']} – Blog GoWithDME",ex,canon,BASE,art_meta(x)+kwm+ld,"article",x.get("_og"))+top(p,k,counts,False)+
       f'<div class="bl-prog" id="blProg" aria-hidden="true"><i></i></div>'
       f'<main class="wrap bl-main bl-art-wrap"><div class="bl-grid bl-grid-a">'
@@ -315,7 +331,7 @@ def article(p,x,others,BASE,prev,nxt,allp,counts):
       f'<nav class="bl-bc" aria-label="Breadcrumb"><a href="{p}">Blog</a><span>›</span><a href="{p}{k}/">{esc(CATNAME[k])}</a></nav>'
       f'<a class="bl-badge" href="{p}{k}/">{ic(k)}{esc(CATNAME[k])}</a>'
       f'<h1>{esc(x["title"])}</h1>'
-      f'<div class="bl-by"><a class="bl-av bl-av-img bl-av-brand" href="{p}tentang" tabindex="-1" aria-hidden="true"><img src="{p}assets/favicon.svg" alt="" width="40" height="40" decoding="async"></a><div><b><a class="bl-au" href="{p}tentang">GoWithDME</a></b><span><time datetime="{esc((x.get("published_at") or "")[:10])}">{fdate(x.get("published_at"))}</time> · {m} menit baca</span></div></div>'
+      f'<div class="bl-by"><a class="bl-av bl-av-img bl-av-brand" href="{p}tentang" tabindex="-1" aria-hidden="true"><img src="{p}assets/favicon.svg" alt="" width="40" height="40" decoding="async"></a><div><b><a class="bl-au" href="{p}tentang">GoWithDME</a></b><span><time datetime="{esc((x.get("published_at") or "")[:10])}">{fdate(x.get("published_at"))}</time>{upd(x)} · {m} menit baca</span></div></div>'
       f'<p class="bl-stats"><span class="bl-s bl-sv" hidden>{ic("eye")}<b data-v></b> dibaca</span><span class="bl-s bl-sc" hidden>{ic("chat")}<b data-c></b> komentar</span><span class="bl-s bl-sl" hidden>{ic("heart")}<b data-l></b> suka</span></p>'
       f'<div class="bl-share" role="group" aria-label="Bagikan tulisan"><span class="bl-sl-t">{ic("share")}Bagikan</span>{shr}<button type="button" class="bl-sb bl-sb-cp" data-copy>{ic("link")}Salin tautan</button><button type="button" class="bl-sb bl-sb-nat" data-native hidden>Lainnya…</button>'
       f'<span class="sp"></span><span class="bl-fs" role="group" aria-label="Ukuran teks">{ic("type")}<button type="button" data-fs="-1" aria-label="Kecilkan teks">A−</button><button type="button" data-fs="1" aria-label="Besarkan teks">A+</button></span></div>'
@@ -383,6 +399,9 @@ def build(ROOT,BASE,posts):
     for f in ("index.html","index.json"):
         if os.path.exists(f"{b}/{f}"): os.remove(f"{b}/{f}")
     for k,_,_ in CATS: os.makedirs(f"{b}/{k}",exist_ok=True)
+    os.makedirs(f"{b}/topik",exist_ok=True)
+    for f in os.listdir(f"{b}/topik"):
+        if f.endswith(".html"): os.remove(os.path.join(f"{b}/topik",f))
     os.makedirs(f"{b}/p",exist_ok=True)
     for f in os.listdir(f"{b}/p"):
         if f.endswith(".html"): os.remove(os.path.join(f"{b}/p",f))
@@ -395,6 +414,15 @@ def build(ROOT,BASE,posts):
         h,kw=pull_keywords(render(x,BASE)); x["_kw"]=merge_tags(x.get("tags"),kw); x["_html"]=add_ids(h); x["_ex"]=excerpt(x["_html"]); x["_m"]=mins(x["_html"]); x["_canon"]=f"{BASE}/{x['category']}/{x['slug']}"; x["_short"]=f"{BASE}/p/{shortcode(x,used)}"; ok.append(x)
     ok.sort(key=lambda x:x.get("published_at") or "",reverse=True)
     make_og_images(b,BASE,ok)
+    TOPICS.clear(); grp={}
+    for x in ok:
+        for t in x.get("_kw") or []: grp.setdefault(t.lower(),[]).append((t,x))
+    taken=set()
+    for lt,v in sorted(grp.items(),key=lambda kv:-len(kv[1])):
+        if len(v)<3: continue
+        sl=slugify(lt)
+        if sl in taken or sl in ("bagian",): continue
+        taken.add(sl); TOPICS[lt]=(sl,v[0][0],[x for _,x in v])
     counts={}
     for x in ok: counts[x["category"]]=counts.get(x["category"],0)+1
     urls=[]
@@ -412,6 +440,11 @@ def build(ROOT,BASE,posts):
             i=ok.index(x); nxt=ok[i-1] if i>0 else None; prev=ok[i+1] if i+1<len(ok) else None
             open(f"{b}/{k}/{x['slug']}.html","w",encoding="utf-8").write(article("../",x,others,BASE,prev,nxt,ok,counts))
             urls.append((f"{BASE}/{k}/{x['slug']}",x.get("updated_at") or x.get("published_at")))
+    for lt,(sl,nm,l) in TOPICS.items():
+        tc=f"{BASE}/topik/{sl}"
+        open(f"{b}/topik/{sl}.html","w",encoding="utf-8").write(listing("../","",l,BASE,ok,counts,tname=f"Topik: {nm}",tdesc=f"Kumpulan {len(l)} tulisan Blog GoWithDME tentang {nm}: panduan, kabar, dan cerita terbaru.",tcanon=tc))
+        urls.append((tc,l[0].get("updated_at") or l[0].get("published_at")))
+    open(b+"/feed.xml","w",encoding="utf-8").write(rss(BASE,ok))
     open(f"{b}/tentang.html","w",encoding="utf-8").write(about_page("./",BASE,ok,counts)); urls.append((f"{BASE}/tentang",None))
     os.makedirs(f"{b}/penulis",exist_ok=True)
     open(f"{b}/penulis/kalfin.html","w",encoding="utf-8").write(author_redirect(BASE))
