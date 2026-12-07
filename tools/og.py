@@ -5,7 +5,7 @@
 import os,hashlib
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(os.path.join(HERE,".."))
 W,H=1200,630
-DESAIN="v2"  # naikkan bila tampilan diubah -> semua gambar dibuat ulang
+DESAIN="v3"  # naikkan bila tampilan diubah -> semua gambar dibuat ulang
 def _font(name,size):
     from PIL import ImageFont
     return ImageFont.truetype(os.path.join(HERE,"fonts",name),size)
@@ -43,7 +43,7 @@ def _latar():
 def _simpan(img,dest):
     from PIL import Image
     os.makedirs(os.path.dirname(dest) or ".",exist_ok=True)
-    img.convert("RGB").resize((W,H),Image.LANCZOS).save(dest,"PNG",optimize=True); return True
+    img.convert("RGB").resize((W,H),Image.LANCZOS).quantize(128,dither=Image.NONE).save(dest,"PNG",optimize=True); return True  # 128 warna: ~3x lebih kecil, gradasi tetap halus
 def _alamat(d,teks):
     f=_font("Poppins-Medium.ttf",46); d.text((W*2-144,184),teks,font=f,fill=MUDA,anchor="rm")
 def umum(dest,baris,sub,alamat):
