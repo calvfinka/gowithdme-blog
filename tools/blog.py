@@ -188,6 +188,21 @@ def ic(n,c="i"): return f'<svg class="{c}" aria-hidden="true"><use href="#ic-{n}
 def mins(h): return max(1,round(len(plain(h).split())/200))
 # Kode Google AdSense (pub-8926061392028986). Auto ads diatur dari akun AdSense; hapus konstanta ini untuk mematikan di seluruh blog.
 ADSENSE='<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8926061392028986" crossorigin="anonymous"></script>'
+
+# Iklan AdSense dalam artikel (unit "blog artikel"): disisipkan setelah paragraf ke-3 (atau sepertiga isi bila panjang),
+# hanya di tingkat atas isi (bukan di dalam kutipan, daftar, tabel). Isi kosong bila tulisan terlalu pendek (<5 paragraf).
+AD_ARTIKEL='<aside class="bl-adsense" aria-label="Iklan" style="margin:28px 0;text-align:center;min-height:120px"><small style="display:block;font-size:11px;opacity:.6;margin-bottom:4px">Iklan</small><ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="ca-pub-8926061392028986" data-ad-slot="7115208577"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></aside>'
+_NEST=re.compile(r"<(/?)(blockquote|ul|ol|li|table|figure|details|aside)\b[^>]*>",re.I)
+def inject_ad(h):
+    if not AD_ARTIKEL or "bl-adsense" in h: return h
+    ends=[m.end() for m in re.finditer(r"</p>",h)]
+    if len(ends)<5: return h
+    want=max(3,len(ends)//3)
+    for i in range(want-1,len(ends)):
+        pre=h[:ends[i]]; d=0
+        for m in _NEST.finditer(pre): d+= -1 if m.group(1) else 1
+        if d<=0: return h[:ends[i]]+AD_ARTIKEL+h[ends[i]:]
+    return h
 # ---- halaman ----
 def head(p,title,desc,canon,BASE,extra="",otype="website",image=None):
     v=f"?v={VER}" if VER else ""
@@ -338,7 +353,7 @@ def article(p,x,others,BASE,prev,nxt,allp,counts):
       f'<div class="bl-share" role="group" aria-label="Bagikan tulisan"><span class="bl-sl-t">{ic("share")}Bagikan</span>{shr}<button type="button" class="bl-sb bl-sb-cp" data-copy>{ic("link")}Salin tautan</button><button type="button" class="bl-sb bl-sb-nat" data-native hidden>Lainnya…</button>'
       f'<span class="sp"></span><span class="bl-fs" role="group" aria-label="Ukuran teks">{ic("type")}<button type="button" data-fs="-1" aria-label="Kecilkan teks">A−</button><button type="button" data-fs="1" aria-label="Besarkan teks">A+</button></span></div>'
       f'<details class="bl-toc-m" id="blTocM" hidden><summary>{ic("list")}Daftar isi</summary><ol></ol></details>'
-      f'<div class="bl-body" id="blBody">{x["_html"]}</div>{tags}{srcbox(x)}'
+      f'<div class="bl-body" id="blBody">{inject_ad(x["_html"])}</div>{tags}{srcbox(x)}'
       f'<div class="bl-end"><button type="button" class="bl-like" id="blLike" aria-pressed="false">{ic("heart")}<span>Suka tulisan ini</span><b data-l></b></button>'
       f'<p>Ada yang mau ditambah atau dikoreksi? Tulis di kolom komentar di bawah.</p></div>'
       f'<div class="ad-slot" data-ad-slot="blog_post" hidden></div><section class="bl-cm" id="komentar" data-k="{key}" aria-labelledby="blCmH"><h2 id="blCmH">Komentar <i data-c></i></h2><div id="blCmBox"><p class="bl-muted">Memuat komentar…</p></div></section>'
