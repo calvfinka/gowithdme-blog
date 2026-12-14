@@ -444,6 +444,13 @@ def build(ROOT,BASE,posts):
     for x in ok: counts[x["category"]]=counts.get(x["category"],0)+1
     urls=[]
     for x in ok: open(f"{b}/p/{x['_code']}.html","w",encoding="utf-8").write(redirect_page(x["_canon"],x["title"],x["_ex"],BASE,x.get("_og")))
+    # Kode pendek ikut kategori; bila kategori diganti, link yang sudah dibagikan harus tetap hidup:
+    # buat juga pengalih untuk kode tulisan ini di semua kategori lain.
+    for x in ok:
+        for k,_,_ in CATS:
+            if k==x["category"]: continue
+            code=shortcode({"category":k,"slug":x["slug"]},used)
+            open(f"{b}/p/{code}.html","w",encoding="utf-8").write(redirect_page(x["_canon"],x["title"],x["_ex"],BASE,x.get("_og")))
     # indeks ringan untuk pencarian, "Terpopuler", navigasi di browser, dan pencarian di situs utama (tanpa isi tulisan)
     idx={"v":1,"posts":[{"k":f'{x["category"]}/{x["slug"]}',"t":x["title"],"c":x["category"],"d":(x.get("published_at") or "")[:19],"m":x["_m"],"x":x["_ex"][:140]} for x in ok[:300]]}
     open(b+"/index.json","w",encoding="utf-8").write(json.dumps(idx,ensure_ascii=False,separators=(",",":")))
