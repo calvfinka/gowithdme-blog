@@ -204,12 +204,12 @@ def inject_ad(h):
         if d<=0: return h[:ends[i]]+AD_ARTIKEL+h[ends[i]:]
     return h
 # ---- halaman ----
-def head(p,title,desc,canon,BASE,extra="",otype="website",image=None):
+def head(p,title,desc,canon,BASE,extra="",otype="website",image=None,seo=None):
     v=f"?v={VER}" if VER else ""
     img=esc(image or f"{BASE}/assets/og-image.png?v=2")
     return f"""<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)}</title><meta name="description" content="{esc(desc)}">
+<title>{esc(seo or title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="{esc(canon)}"><link rel="alternate" type="application/rss+xml" title="Blog GoWithDME" href="{BASE}/feed.xml">
 <meta property="og:type" content="{otype}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canon)}"><meta property="og:site_name" content="Blog GoWithDME"><meta property="og:locale" content="id_ID">
 <meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(title)}">
@@ -341,7 +341,7 @@ def article(p,x,others,BASE,prev,nxt,allp,counts):
         return f'<a class="bl-pn-a {cls}" href="{p}{o["category"]}/{o["slug"]}" rel="{"prev" if left else "next"}"><small>{arrow if left else ""}{lab}{arrow if not left else ""}</small><b>{esc(o["title"])}</b><span>{esc(CATNAME[o["category"]])}</span></a>'
     kwm=(f'<meta name="keywords" content="{esc(", ".join(x["_kw"]))}">'+"".join(f'<meta property="article:tag" content="{esc(t)}">' for t in x["_kw"])) if x.get("_kw") else ""
     tags=('<p class="bl-tags" aria-label="Topik terkait">'+"".join((f'<a href="{p}topik/{TOPICS[t.lower()][0]}">{esc(t)}</a>' if t.lower() in TOPICS else f'<a href="{p}?q={_u(t)}" rel="nofollow">{esc(t)}</a>') for t in x["_kw"])+'</p>') if x.get("_kw") else ""
-    return (head(p,f"{x['title']} – Blog GoWithDME",ex,canon,BASE,art_meta(x)+kwm+ld,"article",x.get("_og"))+top(p,k,counts,False)+
+    return (head(p,f"{x['title']} – Blog GoWithDME",ex,canon,BASE,art_meta(x)+kwm+ld,"article",x.get("_og"),seo=x.get("_seo"))+top(p,k,counts,False)+
       f'<div class="bl-prog" id="blProg" aria-hidden="true"><i></i></div>'
       f'<main class="wrap bl-main bl-art-wrap"><div class="bl-grid bl-grid-a">'
       f'<article class="bl-art bl-c-{k}" id="blArt" data-k="{key}" data-title="{esc(x["title"])}" data-url="{esc(x["_short"])}">'
@@ -425,10 +425,13 @@ def build(ROOT,BASE,posts):
     SLUGCAT.clear()
     for x in posts:
         if x.get("category") in CATNAME and x.get("slug"): SLUGCAT[x["slug"]]=x["category"]
+    # Judul SEO (hanya tag <title>): data/seo_titles.json = {"kategori/alamat": "Judul"}. H1, URL, og:title, feed tetap judul asli.
+    try: seo=json.load(open(f"{ROOT}/data/seo_titles.json",encoding="utf-8"))
+    except FileNotFoundError: seo={}
     ok=[]; used={}
     for x in posts:
         if x.get("category") not in CATNAME or not re.match(r"^[a-z0-9]+(-[a-z0-9]+)*$",x.get("slug") or "") or not x.get("title") or not x.get("body"): print("lewati tulisan tidak valid:",x.get("slug")); continue
-        h,kw=pull_keywords(render(x,BASE)); x["_kw"]=merge_tags(x.get("tags"),kw); x["_html"]=add_ids(h); x["_ex"]=(re.sub(r"\s+"," ",str(x.get("description") or "")).strip()[:200] or excerpt(x["_html"])); x["_m"]=mins(x["_html"]); x["_canon"]=f"{BASE}/{x['category']}/{x['slug']}"; x["_short"]=f"{BASE}/p/{shortcode(x,used)}"; ok.append(x)
+        h,kw=pull_keywords(render(x,BASE)); x["_kw"]=merge_tags(x.get("tags"),kw); x["_html"]=add_ids(h); x["_ex"]=(re.sub(r"\s+"," ",str(x.get("description") or "")).strip()[:200] or excerpt(x["_html"])); x["_m"]=mins(x["_html"]); x["_seo"]=str(seo.get(f"{x['category']}/{x['slug']}") or "").strip(); x["_canon"]=f"{BASE}/{x['category']}/{x['slug']}"; x["_short"]=f"{BASE}/p/{shortcode(x,used)}"; ok.append(x)
     ok.sort(key=lambda x:x.get("published_at") or "",reverse=True)
     make_og_images(b,BASE,ok)
     TOPICS.clear(); grp={}
