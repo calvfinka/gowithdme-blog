@@ -75,7 +75,7 @@ function initList(){
     L.sort(function(a,b2){
       if(mode==="pop"){var va=(STATS&&STATS[a.getAttribute("data-k")]||{v:0}).v,vb=(STATS&&STATS[b2.getAttribute("data-k")]||{v:0}).v;if(vb!==va)return vb-va}
       return(b2.getAttribute("data-d")||"").localeCompare(a.getAttribute("data-d")||"")});
-    L.forEach(function(c){feed.appendChild(c)});
+    L.forEach(function(c){feed.appendChild(c)});feed.classList.toggle("is-pop",mode==="pop");
     var h=$("#blH");if(h){if(!h.getAttribute("data-t0"))h.setAttribute("data-t0",h.textContent);h.textContent=mode==="pop"?"Paling banyak dibaca":h.getAttribute("data-t0")}});
   /* cari: seluruh blog lewat index.json */
   var q=$("#blQi"),x=$("#blQx"),res=$("#blRes"),none=$("#blNone"),bar=$(".bl-bar"),tp=$(".bl-tp"),timer;
@@ -101,7 +101,7 @@ function initList(){
     var sc=function(k){var s=S[k];return s?s.v+3*s.l+2*s.c:0};
     var pop=L.filter(function(p){return sc(p.k)>0}).sort(function(a,b){return sc(b.k)-sc(a.k)||b.d.localeCompare(a.d)}).slice(0,5);
     if(!pop.length)return;
-    var note=function(p){var s=S[p.k];return s.v>=MINV?' · <i><b>'+nf(s.v)+'</b> dibaca</i>':(s.l?' · <i><b>'+nf(s.l)+'</b> suka</i>':"")};
+    var note=function(p){var s=S[p.k];return [[s.v>=MINV?s.v:0,"dibaca"],[s.l,"suka"],[s.c,"komentar"]].map(function(x){return x[0]?' · <i><b>'+nf(x[0])+'</b> '+x[1]+'</i>':""}).join("")};
     var box=$("#blPopular"),ol=box&&$(".bl-rank",box);
     if(ol){ol.innerHTML=pop.map(function(p){return'<li data-k="'+esc(p.k)+'"><a href="'+ROOT+p.k+'"><b>'+esc(p.t)+'</b><span>'+esc(CN[p.c]||p.c)+note(p)+'</span></a></li>'}).join("");box.hidden=false}
     var strip=$("#blStrip");
