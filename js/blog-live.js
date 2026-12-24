@@ -57,7 +57,7 @@
     if(m){h=h.slice(0,m.index);kw=plainOf(m[1]).split(",").map(function(k){return k.replace(/^[\s.]+|[\s.]+$/g,"")}).filter(function(k){return k.length>1&&k.length<=60}).slice(0,8)}
     return{html:h,kw:kw}}
   function mergeTags(tags, kw){
-    var out = [], seen = {};
+    var out = [], seen = { en: 1 };  /* tag "en" = penanda terjemahan */
     (tags || []).concat(kw || []).forEach(function(t){ t = String(t).replace(/\s+/g, " ").trim(); var k = t.toLowerCase(); if (t.length > 1 && t.length <= 60 && !seen[k]) { seen[k] = 1; out.push(t); } });
     return out.slice(0, 8);
   }

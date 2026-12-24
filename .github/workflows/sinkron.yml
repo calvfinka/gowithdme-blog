@@ -21,7 +21,11 @@ jobs:
       - name: Ambil data dan bangun
         run: |
           python3 tools/gen_blog.py
+          python3 tools/terjemah.py
           python3 tools/build.py
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
       - name: Commit jika berubah
         id: commit
         run: |

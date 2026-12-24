@@ -1,9 +1,11 @@
 # Pembuat halaman blog statis untuk blog.gowithdme.com. Dipanggil tools/build.py.
 # Keluaran: index.html, index.json, <kategori>/index.html, <kategori>/<alamat>.html (di akar repo ini).
 # Semua itu HASIL BUILD: jangan edit tangan, tulis lewat Panel Admin > Blog.
-import os,re,json,html as _h
+import os,re,sys,json,html as _h
 from html.parser import HTMLParser
 from datetime import datetime,timezone,timedelta
+import shutil
+import en as EN
 CATS=[("berita","Berita","Kabar dan sorotan terkini dari berbagai bidang."),
       ("opini","Opini & Cerita","Pendapat, catatan pribadi, dan cerita dari berbagai sudut pandang."),
       ("gaya-hidup","Gaya Hidup","Kebiasaan, tren, dan inspirasi untuk keseharian."),
@@ -218,14 +220,14 @@ def inject_ad(h):
         if d<=0: return h[:ends[i]]+AD_ARTIKEL+h[ends[i]:]
     return h
 # ---- halaman ----
-def head(p,title,desc,canon,BASE,extra="",otype="website",image=None,seo=None):
+def head(p,title,desc,canon,BASE,extra="",otype="website",image=None,seo=None,lang="id"):
     v=f"?v={VER}" if VER else ""
     img=esc(image or f"{BASE}/assets/og-image.png?v=2")
     return f"""<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(seo or title)}</title><meta name="description" content="{esc(desc)}"><meta name="robots" content="max-image-preview:large">
 <link rel="canonical" href="{esc(canon)}"><link rel="alternate" type="application/rss+xml" title="Blog GoWithDME" href="{BASE}/feed.xml">
-<meta property="og:type" content="{otype}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canon)}"><meta property="og:site_name" content="Blog GoWithDME"><meta property="og:locale" content="id_ID">
+<meta property="og:type" content="{otype}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canon)}"><meta property="og:site_name" content="Blog GoWithDME"><meta property="og:locale" content="{"en_US" if lang=="en" else "id_ID"}">
 <meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(title)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{esc(title)}">
 <meta name="theme-color" content="#0E5A46"><link rel="icon" href="{p}assets/favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="{p}assets/favicon-48.png?v=3" sizes="48x48" type="image/png"><link rel="icon" href="{p}assets/favicon-32.png?v=3" sizes="32x32" type="image/png"><link rel="shortcut icon" href="{p}favicon.ico?v=3"><link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png?v=3"><link rel="manifest" href="{p}site.webmanifest">
@@ -339,7 +341,7 @@ def art_meta(x):
 def article(p,x,others,BASE,prev,nxt,allp,counts):
     k=x["category"]; key=f'{k}/{x["slug"]}'; canon=x["_canon"]; ex=x["_ex"]; m=x["_m"]
     ld=ldj({"@context":"https://schema.org","@graph":[
-      {"@type":"BlogPosting","headline":x["title"],"description":ex,"inLanguage":"id","articleSection":CATNAME[k],"mainEntityOfPage":canon,"url":canon,"image":x.get("_og") or f"{BASE}/assets/og-image.png?v=2","timeRequired":f"PT{m}M","wordCount":len(plain(x["_html"]).split()),
+      {"@type":"BlogPosting","headline":x["title"],"description":ex,"inLanguage":x.get("_lang","id"),"articleSection":CATNAME[k],"mainEntityOfPage":canon,"url":canon,"image":x.get("_og") or f"{BASE}/assets/og-image.png?v=2","timeRequired":f"PT{m}M","wordCount":len(plain(x["_html"]).split()),
        "datePublished":x.get("published_at"),**({"keywords":", ".join(x["_kw"])} if x.get("_kw") else {}),"dateModified":x.get("updated_at") or x.get("published_at"),
        "author":{"@type":"Organization","name":"GoWithDME","url":f"{MAIN}/id/"},
        "publisher":{"@type":"Organization","name":"GoWithDME","logo":{"@type":"ImageObject","url":f"{BASE}/assets/icon-512.png"}}},
@@ -355,13 +357,14 @@ def article(p,x,others,BASE,prev,nxt,allp,counts):
         return f'<a class="bl-pn-a {cls}" href="{p}{o["category"]}/{o["slug"]}" rel="{"prev" if left else "next"}"><small>{arrow if left else ""}{lab}{arrow if not left else ""}</small><b>{esc(o["title"])}</b><span>{esc(CATNAME[o["category"]])}</span></a>'
     kwm=(f'<meta name="keywords" content="{esc(", ".join(x["_kw"]))}">'+"".join(f'<meta property="article:tag" content="{esc(t)}">' for t in x["_kw"])) if x.get("_kw") else ""
     tags=('<p class="bl-tags" aria-label="Topik terkait">'+"".join((f'<a href="{p}topik/{TOPICS[t.lower()][0]}">{esc(t)}</a>' if t.lower() in TOPICS else f'<a href="{p}?q={_u(t)}" rel="nofollow">{esc(t)}</a>') for t in x["_kw"])+'</p>') if x.get("_kw") else ""
-    return (head(p,f"{x['title']} – Blog GoWithDME",ex,canon,BASE,art_meta(x)+kwm+ld,"article",x.get("_og"),seo=x.get("_seo"))+top(p,k,counts,False)+
+    return (head(p,f"{x['title']} – Blog GoWithDME",ex,canon,BASE,art_meta(x)+kwm+(EN.hreflang(canon,x["_en"]) if x.get("_en") else "")+ld,"article",x.get("_og"),seo=x.get("_seo"),lang=x.get("_lang","id"))+top(p,k,counts,False)+
       f'<div class="bl-prog" id="blProg" aria-hidden="true"><i></i></div>'
       f'<main class="wrap bl-main bl-art-wrap"><div class="bl-grid bl-grid-a">'
       f'<article class="bl-art bl-c-{k}" id="blArt" data-k="{key}" data-title="{esc(x["title"])}" data-url="{esc(x["_short"])}">'
       f'<nav class="bl-bc" aria-label="Breadcrumb"><a href="{p}">Blog</a><span>›</span><a href="{p}{k}/">{esc(CATNAME[k])}</a></nav>'
       f'<a class="bl-badge" href="{p}{k}/">{ic(k)}{esc(CATNAME[k])}</a>'
       f'<h1>{esc(x["title"])}</h1>'
+      +(f'<p><a href="{p}en/{key}" hreflang="en">Read in English</a></p>' if x.get("_en") else "")+
       f'<div class="bl-by"><a class="bl-av bl-av-img bl-av-brand" href="{p}tentang" tabindex="-1" aria-hidden="true"><img src="{p}assets/favicon.svg" alt="" width="40" height="40" decoding="async"></a><div><b><a class="bl-au" href="{p}tentang">GoWithDME</a></b><span><time datetime="{esc((x.get("published_at") or "")[:10])}">{fdate(x.get("published_at"))}</time>{upd(x)} · {m} menit baca</span></div></div>'
       f'<p class="bl-stats"><span class="bl-s bl-sv" hidden>{ic("eye")}<b data-v></b> dibaca</span><span class="bl-s bl-sc" hidden>{ic("chat")}<b data-c></b> komentar</span><span class="bl-s bl-sl" hidden>{ic("heart")}<b data-l></b> suka</span></p>'
       f'<div class="bl-share" role="group" aria-label="Bagikan tulisan"><span class="bl-sl-t">{ic("share")}Bagikan</span>{shr}<button type="button" class="bl-sb bl-sb-cp" data-copy>{ic("link")}Salin tautan</button><button type="button" class="bl-sb bl-sb-nat" data-native aria-expanded="false">Lainnya…</button>'
@@ -445,7 +448,7 @@ def build(ROOT,BASE,posts):
     ok=[]; used={}
     for x in posts:
         if x.get("category") not in CATNAME or not re.match(r"^[a-z0-9]+(-[a-z0-9]+)*$",x.get("slug") or "") or not x.get("title") or not x.get("body"): print("lewati tulisan tidak valid:",x.get("slug")); continue
-        h,kw=pull_keywords(render(x,BASE)); x["_kw"]=merge_tags(x.get("tags"),kw); x["_html"]=add_ids(h); x["_ex"]=(re.sub(r"\s+"," ",str(x.get("description") or "")).strip()[:200] or excerpt(x["_html"])); x["_m"]=mins(x["_html"]); x["_seo"]=str(x.get("seo_title") or seo.get(f"{x['category']}/{x['slug']}") or "").strip(); x["_canon"]=f"{BASE}/{x['category']}/{x['slug']}"; x["_short"]=f"{BASE}/p/{shortcode(x,used)}"; ok.append(x)
+        h,kw=pull_keywords(render(x,BASE)); x["_kw"]=merge_tags([t for t in x.get("tags") or [] if str(t).strip().lower()!=EN.TAG],kw); x["_lang"]="en" if EN.inggris(x["body"]) else "id"; x["_html"]=add_ids(h); x["_ex"]=(re.sub(r"\s+"," ",str(x.get("description") or "")).strip()[:200] or excerpt(x["_html"])); x["_m"]=mins(x["_html"]); x["_seo"]=str(x.get("seo_title") or seo.get(f"{x['category']}/{x['slug']}") or "").strip(); x["_canon"]=f"{BASE}/{x['category']}/{x['slug']}"; x["_short"]=f"{BASE}/p/{shortcode(x,used)}"; ok.append(x)
     ok.sort(key=lambda x:x.get("published_at") or "",reverse=True)
     make_og_images(b,BASE,ok)
     for x in ok:  # foto sampul menggantikan gambar teks
@@ -462,6 +465,14 @@ def build(ROOT,BASE,posts):
     counts={}
     for x in ok: counts[x["category"]]=counts.get(x["category"],0)+1
     urls=[]
+    # versi Inggris: hanya tulisan bertag "en" yang terjemahannya sudah ada; folder en/ selalu dibangun ulang
+    shutil.rmtree(f"{b}/en",ignore_errors=True)
+    for x in ok:
+        t=EN.baca(ROOT,x) if EN.minta(x) and x["_lang"]=="id" else {}
+        if t.get("title") and t.get("body"):
+            x["_en"]=f"{BASE}/en/{x['category']}/{x['slug']}"; os.makedirs(f"{b}/en/{x['category']}",exist_ok=True)
+            open(f"{b}/en/{x['category']}/{x['slug']}.html","w",encoding="utf-8").write(EN.halaman(sys.modules[__name__],x,t,BASE,counts))
+            urls.append((x["_en"],x.get("updated_at") or x.get("published_at")))
     for x in ok: open(f"{b}/p/{x['_code']}.html","w",encoding="utf-8").write(redirect_page(x["_canon"],x["title"],x["_ex"],BASE,x.get("_og")))
     # Kode pendek ikut kategori; bila kategori diganti, link yang sudah dibagikan harus tetap hidup:
     # buat juga pengalih untuk kode tulisan ini di semua kategori lain.

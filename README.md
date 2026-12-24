@@ -20,6 +20,12 @@ Sumber: `tools/blog.py` (pembuat halaman), `tools/build.py`, `tools/gen_blog.py`
 3. Workflow menjalankan `gen_blog.py` + `build.py`, commit hasilnya, lalu GitHub Pages terbit (±2–4 menit).
 4. Like, jumlah dibaca, dan komentar tetap hidup lewat Supabase RPC (anon key publik di `js/config.js`, dijaga RLS) tanpa perlu build ulang.
 
+## Versi Inggris (`/en/`)
+Beri tulisan tag `en` di Panel Admin. Saat **Sinkron blog**, `tools/terjemah.py` menerjemahkannya lewat Cloudflare Workers AI (maks. 5 tulisan per sinkron), menyimpan hasil ke `data/en/`, lalu `build.py` membuat `en/<kategori>/<alamat>.html` dengan `hreflang`.
+- Secrets repo: `CF_ACCOUNT_ID` dan `CF_AI_TOKEN` (izin Workers AI).
+- Koreksi terjemahan: sunting berkas di `data/en/`; tidak ditimpa selama tulisan asli tidak berubah.
+- Hapus tag `en` = halaman Inggris dihapus saat sinkron berikutnya.
+
 ## Lokal
 ```
 python3 tools/gen_blog.py      # opsional: ambil tulisan terbaru dari Supabase
