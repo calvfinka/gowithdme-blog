@@ -9,17 +9,22 @@
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#x27;"}[c]})}
   function fd(s){if(!s)return"";var d=new Date(s);return isNaN(d)?"":d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear()}
   function inl(t){return t.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" rel="noopener nofollow">$1</a>')}
+  /* foto hanya dari bucket blog-images (sama dengan IMG_RE di tools/blog.py) */
+  var IMG=/^https:\/\/jhqkylnqvhrljpaknjcg\.supabase\.co\/storage\/v1\/object\/public\/blog-images\/[A-Za-z0-9\/_-]+-(\d{1,5})x(\d{1,5})\.webp$/;
+  function imgTag(src,alt){var m=String(src||"").match(IMG);return m?'<img src="'+src+'" alt="'+esc(alt||"")+'" width="'+m[1]+'" height="'+m[2]+'" loading="lazy" decoding="async">':""}
   function t2h(b){var out=[],para=[],lst=[];
     function fp(){if(para.length){out.push("<p>"+para.map(function(x){return inl(esc(x))}).join("<br>")+"</p>");para=[]}}
     function fl(){if(lst.length){out.push("<ul>"+lst.map(function(x){return"<li>"+inl(esc(x))+"</li>"}).join("")+"</ul>");lst=[]}}
     b.replace(/\r\n?/g,"\n").split("\n").forEach(function(line){
-      if(!line.trim()){fp();fl()}
+      var g=line.trim().match(/^!\[([^\]]*)\]\(([^\s)]+)\)\s*(.*)$/);
+      if(g&&IMG.test(g[2])){fp();fl();var c=g[3].trim();out.push("<figure>"+imgTag(g[2],g[1])+(c?"<figcaption>"+inl(esc(c))+"</figcaption>":"")+"</figure>")}
+      else if(!line.trim()){fp();fl()}
       else if(line.indexOf("## ")===0){fp();fl();out.push("<h2>"+inl(esc(line.slice(3).trim()))+"</h2>")}
       else if(line.indexOf("### ")===0){fp();fl();out.push("<h3>"+inl(esc(line.slice(4).trim()))+"</h3>")}
       else if(line.indexOf("- ")===0){fp();lst.push(line.slice(2).trim())}
       else{fl();para.push(line.trim())}});
     fp();fl();return out.join("")}
-  var OK={P:1,BR:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,STRONG:1,B:1,EM:1,I:1,U:1,A:1,BLOCKQUOTE:1,CODE:1,PRE:1,HR:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TH:1,TD:1},
+  var OK={P:1,BR:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,STRONG:1,B:1,EM:1,I:1,U:1,A:1,BLOCKQUOTE:1,CODE:1,PRE:1,HR:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TH:1,TD:1,FIGURE:1,FIGCAPTION:1},
       DROP={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,TEMPLATE:1,NOSCRIPT:1,SVG:1,MATH:1,FORM:1,TEXTAREA:1,SELECT:1,BUTTON:1,HEAD:1,TITLE:1};
   function safeHref(v){v=String(v||"").replace(/[\x00-\x20]+/g,"");return/^(https?:\/\/|mailto:|\/|#|\.\/|\.\.\/)/i.test(v)?v:""}
   /* tulisan lama memuat tautan /blog/..., https://gowithdme.com/blog/... dan /id/...: arahkan ke alamat baru (sama dengan fix_href di tools/blog.py) */
@@ -29,6 +34,7 @@
     if(v.charAt(0)==="/"&&v.charAt(1)!=="/")return"https://gowithdme.com"+v;
     return v}
   function walk(n){if(n.nodeType===3)return esc(n.nodeValue);if(n.nodeType!==1)return"";var t=n.tagName;if(DROP[t])return"";
+    if(t==="IMG")return imgTag(n.getAttribute("src"),n.getAttribute("alt"));
     var inner=[].map.call(n.childNodes,walk).join("");if(!OK[t])return inner;t=t.toLowerCase();
     if(t==="br"||t==="hr")return"<"+t+">";
     if(t==="a"){var h=fixHref(safeHref(n.getAttribute("href")));return h?'<a href="'+esc(h)+'" rel="noopener nofollow">'+inner+"</a>":"<a>"+inner+"</a>"}

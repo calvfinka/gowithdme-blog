@@ -464,3 +464,6 @@ html[data-theme="dark"] .bi-ink{fill:#fff}
 
 .bl-toc li.l3{display:none}.bl-toc li.l3.show{display:list-item;list-style:none}
 .bl .bl-feed.is-pop>.bl-card:first-child .bl-bd::after,.bl-feed.is-pop>.bl-card:first-child .bl-th::before{display:none}
+
+/* foto di isi tulisan */
+.bl-body figure{margin:1.6em 0}.bl-body figure img{display:block;width:100%;height:auto;border-radius:10px}.bl-body img{max-width:100%;height:auto}.bl-body figcaption{margin-top:.5em;font-size:.85em;opacity:.75;text-align:center}

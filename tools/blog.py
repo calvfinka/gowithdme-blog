@@ -44,16 +44,25 @@ def text_to_html(body):
     def fl():
         if lst: out.append("<ul>"+"".join("<li>"+_inline(esc(x))+"</li>" for x in lst)+"</ul>"); lst.clear()
     for line in body.replace("\r\n","\n").replace("\r","\n").split("\n"):
-        if not line.strip(): fp();fl()
+        g=re.match(r"^!\[([^\]]*)\]\(([^\s)]+)\)\s*(.*)$",line.strip())
+        if g and IMG_RE.match(g.group(2)):
+            fp();fl();cap=g.group(3).strip()
+            out.append("<figure>"+img_tag(g.group(2),g.group(1))+(f"<figcaption>{_inline(esc(cap))}</figcaption>" if cap else "")+"</figure>")
+        elif not line.strip(): fp();fl()
         elif line.startswith("## "): fp();fl();out.append("<h2>"+_inline(esc(line[3:].strip()))+"</h2>")
         elif line.startswith("### "): fp();fl();out.append("<h3>"+_inline(esc(line[4:].strip()))+"</h3>")
         elif line.startswith("- "): fp();lst.append(line[2:].strip())
         else: fl();para.append(line.strip())
     fp();fl();return "".join(out)
 # ---- mode HTML: hanya tag aman; script/style/iframe dibuang; atribut hanya href pada <a> ----
-OK={"p","br","h2","h3","h4","ul","ol","li","strong","b","em","i","u","a","blockquote","code","pre","hr","table","thead","tbody","tr","th","td"}
+OK={"p","br","h2","h3","h4","ul","ol","li","strong","b","em","i","u","a","blockquote","code","pre","hr","table","thead","tbody","tr","th","td","figure","figcaption"}
 VOID={"br","hr"}
 DROP={"script","style","iframe","object","embed","template","noscript","svg","math","form","textarea","select","button","head","title"}
+# Foto hanya dari bucket blog-images; ukuran dibaca dari nama berkas (...-1600x900.webp). Sama dengan js/blog-live.js.
+IMG_RE=re.compile(r"^https://jhqkylnqvhrljpaknjcg\.supabase\.co/storage/v1/object/public/blog-images/[A-Za-z0-9/_-]+-(\d{1,5})x(\d{1,5})\.webp$")
+def img_tag(src,alt):
+    m=IMG_RE.match(src or "")
+    return f'<img src="{src}" alt="{esc(alt or "")}" width="{m.group(1)}" height="{m.group(2)}" loading="lazy" decoding="async">' if m else ""
 def safe_href(v):
     v=re.sub(r"[\x00-\x20]+","",v or "")
     return v if re.match(r"(?i)^(https?://|mailto:|/|#|\./|\.\./)",v) else ""
@@ -61,6 +70,8 @@ class _San(HTMLParser):
     def __init__(s): super().__init__(convert_charrefs=True); s.o=[];s.stack=[];s.skip=0
     def handle_starttag(s,tag,attrs):
         if tag in DROP: s.skip+=1; return
+        if tag=="img" and not s.skip:
+            d=dict(attrs); s.o.append(img_tag(d.get("src"),d.get("alt"))); return
         if s.skip or tag not in OK: return
         if tag=="a":
             h=safe_href(dict(attrs).get("href"))
@@ -68,7 +79,8 @@ class _San(HTMLParser):
         elif tag in VOID: s.o.append(f"<{tag}>")
         else: s.o.append(f"<{tag}>"); s.stack.append(tag)
     def handle_startendtag(s,tag,attrs):
-        if tag in VOID and not s.skip: s.o.append(f"<{tag}>")
+        if tag=="img": s.handle_starttag(tag,attrs)
+        elif tag in VOID and not s.skip: s.o.append(f"<{tag}>")
     def handle_endtag(s,tag):
         if tag in DROP: s.skip=max(0,s.skip-1); return
         if s.skip or tag not in OK or tag in VOID or tag not in s.stack: return
