@@ -60,6 +60,8 @@ VOID={"br","hr"}
 DROP={"script","style","iframe","object","embed","template","noscript","svg","math","form","textarea","select","button","head","title"}
 # Foto hanya dari bucket blog-images; ukuran dibaca dari nama berkas (...-1600x900.webp). Sama dengan js/blog-live.js.
 IMG_RE=re.compile(r"^https://jhqkylnqvhrljpaknjcg\.supabase\.co/storage/v1/object/public/blog-images/[A-Za-z0-9/_-]+-(\d{1,5})x(\d{1,5})\.webp$")
+# Foto sampul (preview saat dibagikan): JPEG 1200x630 dari panel admin.
+COVER_RE=re.compile(r"^https://jhqkylnqvhrljpaknjcg\.supabase\.co/storage/v1/object/public/blog-images/sampul/[A-Za-z0-9_-]+-1200x630\.jpg$")
 def img_tag(src,alt):
     m=IMG_RE.match(src or "")
     return f'<img src="{src}" alt="{esc(alt or "")}" width="{m.group(1)}" height="{m.group(2)}" loading="lazy" decoding="async">' if m else ""
@@ -337,7 +339,7 @@ def art_meta(x):
 def article(p,x,others,BASE,prev,nxt,allp,counts):
     k=x["category"]; key=f'{k}/{x["slug"]}'; canon=x["_canon"]; ex=x["_ex"]; m=x["_m"]
     ld=ldj({"@context":"https://schema.org","@graph":[
-      {"@type":"BlogPosting","headline":x["title"],"description":ex,"inLanguage":"id","articleSection":CATNAME[k],"mainEntityOfPage":canon,"url":canon,"timeRequired":f"PT{m}M","wordCount":len(plain(x["_html"]).split()),
+      {"@type":"BlogPosting","headline":x["title"],"description":ex,"inLanguage":"id","articleSection":CATNAME[k],"mainEntityOfPage":canon,"url":canon,"image":x.get("_og") or f"{BASE}/assets/og-image.png?v=2","timeRequired":f"PT{m}M","wordCount":len(plain(x["_html"]).split()),
        "datePublished":x.get("published_at"),**({"keywords":", ".join(x["_kw"])} if x.get("_kw") else {}),"dateModified":x.get("updated_at") or x.get("published_at"),
        "author":{"@type":"Organization","name":"GoWithDME","url":f"{MAIN}/id/"},
        "publisher":{"@type":"Organization","name":"GoWithDME","logo":{"@type":"ImageObject","url":f"{BASE}/assets/icon-512.png"}}},
@@ -446,6 +448,8 @@ def build(ROOT,BASE,posts):
         h,kw=pull_keywords(render(x,BASE)); x["_kw"]=merge_tags(x.get("tags"),kw); x["_html"]=add_ids(h); x["_ex"]=(re.sub(r"\s+"," ",str(x.get("description") or "")).strip()[:200] or excerpt(x["_html"])); x["_m"]=mins(x["_html"]); x["_seo"]=str(x.get("seo_title") or seo.get(f"{x['category']}/{x['slug']}") or "").strip(); x["_canon"]=f"{BASE}/{x['category']}/{x['slug']}"; x["_short"]=f"{BASE}/p/{shortcode(x,used)}"; ok.append(x)
     ok.sort(key=lambda x:x.get("published_at") or "",reverse=True)
     make_og_images(b,BASE,ok)
+    for x in ok:  # foto sampul menggantikan gambar teks
+        if COVER_RE.match(x.get("cover_url") or ""): x["_og"]=x["cover_url"]
     TOPICS.clear(); grp={}
     for x in ok:
         for t in x.get("_kw") or []: grp.setdefault(t.lower(),[]).append((t,x))
