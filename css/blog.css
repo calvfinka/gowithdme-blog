@@ -158,7 +158,7 @@ a.bl-badge:hover{filter:brightness(.96)}
 /* sebelum / berikutnya */
 .bl-pn{display:grid;gap:12px;margin:32px 0 0}@media(min-width:620px){.bl-pn{grid-template-columns:1fr 1fr}}
 .bl-pn-a{display:grid;gap:4px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg);transition:border-color .15s}.bl-pn-a:hover{border-color:var(--brand)}
-.bl-pn-a small{display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em}.bl-pn-a.r small{justify-content:flex-end}.bl-pn-a.r{text-align:right}
+.bl-pn-a small{display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em}.bl-pn-a.nx small{justify-content:flex-end}.bl-pn-a.nx{text-align:right}
 .bl-pn-a b{font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bl-pn-a span{font-size:12px;color:var(--brand);font-weight:600}
 .bl-pn-e{display:none}
 .bl-rel{margin-top:34px}.bl-rel .bl-h2{margin-bottom:12px}.bl-cta{margin:28px 0 0;display:flex;gap:10px;flex-wrap:wrap}
@@ -188,7 +188,8 @@ a.bl-badge:hover{filter:brightness(.96)}
 /* ---- penyempurnaan pembaca: bilah kategori, daftar isi HP, bagikan, paragraf pembuka, topik, komentar ---- */
 .bl-reading .bl-cats{display:none}
 @media(max-width:959px){.bl-side-a .bl-toc{display:none!important}}
-@media(max-width:640px){.bl-share.has-native .bl-sb-tg,.bl-share.has-native .bl-sb-x,.bl-share.has-native .bl-sb-fb,.bl-share.has-native .bl-sb-em{display:none}.bl-share .sp{display:none}.bl-share .bl-fs{margin-left:auto}}
+.bl-share:not(.open) .bl-sb-tg,.bl-share:not(.open) .bl-sb-x,.bl-share:not(.open) .bl-sb-fb,.bl-share:not(.open) .bl-sb-em{display:none}
+@media(max-width:640px){.bl-share .sp,.bl-sl-t,.bl-fs>svg{display:none}.bl-share .bl-fs{margin-left:auto}}
 .bl-body>p:first-child{font-size:1.07em;line-height:1.75;font-weight:500}
 .bl-tags{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 20px}
 .bl-tags a{font-size:12.5px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 11px;background:var(--bg)}
@@ -460,3 +461,5 @@ a.bl-av{text-decoration:none}.bl-au{color:inherit}.bl-au:hover{color:var(--accen
 .bi-ink{fill:#000}
 html[data-theme="dark"] .bi-ink{fill:#fff}
 @media(prefers-color-scheme:dark){html:not([data-theme="light"]) .bi-ink{fill:#fff}}
+
+.bl-toc li.l3{display:none}.bl-toc li.l3.show{display:list-item;list-style:none}

@@ -58,7 +58,7 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-share]");
   if(b){e.preventDefault();share({title:b.getAttribute("data-title")||document.title,url:b.getAttribute("data-share")});return}
   b=e.target.closest("[data-copy]");if(b){var a=$("#blArt");clip(a?a.getAttribute("data-url"):location.href.split("#")[0]);return}
-  b=e.target.closest("[data-native]");if(b){var a2=$("#blArt");share({title:a2.getAttribute("data-title"),url:a2.getAttribute("data-url")});return}
+  b=e.target.closest("[data-native]");if(b){var a2=$("#blArt");if(navigator.share)share({title:a2.getAttribute("data-title"),url:a2.getAttribute("data-url")});else b.setAttribute("aria-expanded",String(b.closest(".bl-share").classList.toggle("open")));return}
 });
 /* ---- tema ---- */
 /* tombol #theme ditangani js/theme.js */
@@ -120,7 +120,10 @@ function initArticle(root){
     var tb=$("#blToc"),tm=$("#blTocM");
     if(tb){$("ol",tb).innerHTML=li;tb.hidden=false}if(tm){$("ol",tm).innerHTML=li;tm.hidden=false;tm.addEventListener("click",function(e){if(e.target.closest("a"))tm.open=false})}
     var links=$$("#blToc a");
-    function spy(){var y=window.scrollY+110,cur=null;hs.forEach(function(h){if(h.getBoundingClientRect().top+window.scrollY<=y)cur=h.id});links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+cur)})}
+    function spy(){var y=window.scrollY+110,cur=null;hs.forEach(function(h){if(h.getBoundingClientRect().top+window.scrollY<=y)cur=h.id});links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+cur)});
+      /* subjudul hanya tampil di bagian yang sedang dibaca */
+      var g=0,act=0;links.forEach(function(a){var l=a.parentNode;if(l.className.indexOf("l2")===0)g++;l.__g=g;if(a.classList.contains("on"))act=g});
+      links.forEach(function(a){var l=a.parentNode;l.classList.toggle("show",!l.__g||l.__g===act)})}
     window.addEventListener("scroll",spy,{passive:true});spy()}
   /* progres + dock */
   var bar=$("#blProg i"),dock=$(".bl-dock"),tick=false;
@@ -131,7 +134,7 @@ function initArticle(root){
   window.addEventListener("scroll",onS,{passive:true});onS();
   var fsb=$("#dkTop");if(fsb)fsb.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
   var dks=$("#dkShare");if(dks)dks.addEventListener("click",function(){share({title:root.getAttribute("data-title"),url:root.getAttribute("data-url")})});
-  var nat=$("[data-native]");if(nat&&navigator.share){nat.hidden=false;var shr=nat.closest(".bl-share");if(shr)shr.classList.add("has-native")}
+  var nat=$("[data-native]");if(nat&&navigator.share)nat.removeAttribute("aria-expanded");
   /* ukuran teks */
   var fs=1;try{fs=+localStorage.getItem("gwm_blfs")||1}catch(e){}
   function setFs(v){fs=Math.min(1.3,Math.max(.85,v));body.style.setProperty("--fs",fs);try{localStorage.setItem("gwm_blfs",fs)}catch(e){}}
