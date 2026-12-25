@@ -40,5 +40,5 @@ def halaman(BL,x,t,BASE,counts):
       f'<h1>{BL.esc(t["title"])}</h1><p><a href="{p}{k}/{x["slug"]}" hreflang="id">Baca dalam bahasa Indonesia</a></p>'
       f'<p class="bl-muted">{tgl} · {m} min read</p>'
       f'<div class="bl-share" role="group" aria-label="Share">{shr}<button type="button" class="bl-sb bl-sb-cp" data-copy>Copy link</button></div>'
-      f'<div class="bl-body" id="blBody">{BL.inject_ad(h).replace(chr(62)+"Iklan</small>",">Advertisement</small>")}</div>{BL.srcbox(x).replace("Sumber rujukan:","Source:")}'
+      f'{BL.cover_fig(dict(x,title=t["title"],_html=h))}<div class="bl-body" id="blBody">{BL.inject_ad(h).replace(chr(62)+"Iklan</small>",">Advertisement</small>")}</div>{BL.srcbox(x).replace("Sumber rujukan:","Source:")}'
       f'<section class="bl-rel" hidden></section></article></div></main>'+BL.foot(p))

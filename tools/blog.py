@@ -64,9 +64,29 @@ DROP={"script","style","iframe","object","embed","template","noscript","svg","ma
 IMG_RE=re.compile(r"^https://jhqkylnqvhrljpaknjcg\.supabase\.co/storage/v1/object/public/blog-images/[A-Za-z0-9/_-]+-(\d{1,5})x(\d{1,5})\.webp$")
 # Foto sampul (preview saat dibagikan): JPEG 1200x630 dari panel admin.
 COVER_RE=re.compile(r"^https://jhqkylnqvhrljpaknjcg\.supabase\.co/storage/v1/object/public/blog-images/sampul/[A-Za-z0-9_-]+-1200x630\.jpg$")
+# Foto yang diunggah lewat unggah poster (bucket posters) juga boleh. Ukurannya tidak ada di nama berkas. Sama dengan js/blog-live.js.
+POSTER_RE=re.compile(r"^https://jhqkylnqvhrljpaknjcg\.supabase\.co/storage/v1/object/public/posters/[A-Za-z0-9/_-]+\.(?:jpe?g|png|webp)$")
 def img_tag(src,alt):
-    m=IMG_RE.match(src or "")
-    return f'<img src="{src}" alt="{esc(alt or "")}" width="{m.group(1)}" height="{m.group(2)}" loading="lazy" decoding="async">' if m else ""
+    src=src or ""; m=IMG_RE.match(src)
+    if not (m or POSTER_RE.match(src)): return ""
+    uk=f' width="{m.group(1)}" height="{m.group(2)}"' if m else ""
+    return f'<img src="{src}" alt="{esc(alt or "")}"{uk} loading="lazy" decoding="async">'
+def cover_of(x):
+    """Foto sampul dari panel admin (kolom cover_url), atau "" bila kosong/bukan dari penyimpanan sendiri."""
+    u=x.get("cover_url") or ""
+    return u if COVER_RE.match(u) or IMG_RE.match(u) or POSTER_RE.match(u) else ""
+def thumb_of(x):
+    """Gambar kartu di daftar: sampul, kalau tidak ada foto pertama di isi tulisan."""
+    m=re.search(r'<img src="([^"]+)"',x.get("_html") or "")
+    return cover_of(x) or (m.group(1) if m else "")
+def cover_fig(x):
+    """Sampul di atas isi artikel; dilewati bila foto yang sama sudah ada di isi."""
+    u=cover_of(x)
+    if not u or u in (x.get("_html") or ""): return ""
+    return f'<figure class="bl-cover"><img src="{u}" alt="{esc(x["title"])}" decoding="async" fetchpriority="high"></figure>'
+def thumb_a(url,c,m,src):
+    cls,img=(" has-foto",f'<img src="{src}" alt="" loading="lazy" decoding="async">') if src else ("","")
+    return f'<a class="bl-th{cls}" href="{url}" tabindex="-1" aria-hidden="true">{img}{ic(c)}<em>{m} mnt</em></a>'
 def safe_href(v):
     v=re.sub(r"[\x00-\x20]+","",v or "")
     return v if re.match(r"(?i)^(https?://|mailto:|/|#|\./|\.\./)",v) else ""
@@ -249,7 +269,7 @@ def foot(p):
 def card(p,x):
     k=f'{x["category"]}/{x["slug"]}'; url=f'{p}{k}'; c=x["category"]
     return (f'<article class="bl-card bl-c-{c}" data-k="{k}" data-d="{esc((x.get("published_at") or "")[:19])}">'
-            f'<a class="bl-th" href="{url}" tabindex="-1" aria-hidden="true">{ic(c)}<em>{x["_m"]} mnt</em></a>'
+            f'{thumb_a(url,c,x["_m"],thumb_of(x))}'
             f'<div class="bl-cb"><p class="bl-bd"><a class="bl-badge" href="{p}{c}/">{ic(c)}{esc(CATNAME[c])}</a><time datetime="{esc((x.get("published_at") or "")[:10])}">{fdate(x.get("published_at"))}</time></p>'
             f'<h2><a href="{url}">{esc(x["title"])}</a></h2><p class="bl-ex">{esc(x["_ex"])}</p>'
             f'<p class="bl-ft"><span class="bl-s">{ic("clock")}{x["_m"]} mnt baca</span><span class="bl-s bl-sv" hidden>{ic("eye")}<b data-v></b></span><span class="bl-s bl-sc" hidden>{ic("chat")}<b data-c></b></span><span class="bl-s bl-sl" hidden>{ic("heart")}<b data-l></b></span>'
@@ -370,7 +390,7 @@ def article(p,x,others,BASE,prev,nxt,allp,counts):
       f'<div class="bl-share" role="group" aria-label="Bagikan tulisan"><span class="bl-sl-t">{ic("share")}Bagikan</span>{shr}<button type="button" class="bl-sb bl-sb-cp" data-copy>{ic("link")}Salin tautan</button><button type="button" class="bl-sb bl-sb-nat" data-native aria-expanded="false">Lainnya…</button>'
       f'<span class="sp"></span><span class="bl-fs" role="group" aria-label="Ukuran teks">{ic("type")}<button type="button" data-fs="-1" aria-label="Kecilkan teks">A−</button><button type="button" data-fs="1" aria-label="Besarkan teks">A+</button></span></div>'
       f'<details class="bl-toc-m" id="blTocM" hidden><summary>{ic("list")}Daftar isi</summary><ol></ol></details>'
-      f'<div class="bl-body" id="blBody">{inject_ad(x["_html"])}</div>{tags}{srcbox(x)}'
+      f'{cover_fig(x)}<div class="bl-body" id="blBody">{inject_ad(x["_html"])}</div>{tags}{srcbox(x)}'
       f'<div class="bl-end"><button type="button" class="bl-like" id="blLike" aria-pressed="false">{ic("heart")}<span>Suka tulisan ini</span><b data-l></b></button>'
       f'<p>Ada yang mau ditambah atau dikoreksi? Tulis di kolom komentar di bawah.</p></div>'
       f'<div class="ad-slot" data-ad-slot="blog_post" hidden></div><section class="bl-cm" id="komentar" data-k="{key}" aria-labelledby="blCmH"><h2 id="blCmH">Komentar <i data-c></i></h2><div id="blCmBox"><p class="bl-muted">Memuat komentar…</p></div></section>'
@@ -482,7 +502,7 @@ def build(ROOT,BASE,posts):
             code=shortcode({"category":k,"slug":x["slug"]},used)
             open(f"{b}/p/{code}.html","w",encoding="utf-8").write(redirect_page(x["_canon"],x["title"],x["_ex"],BASE,x.get("_og")))
     # indeks ringan untuk pencarian, "Terpopuler", navigasi di browser, dan pencarian di situs utama (tanpa isi tulisan)
-    idx={"v":1,"posts":[{"k":f'{x["category"]}/{x["slug"]}',"t":x["title"],"c":x["category"],"d":(x.get("published_at") or "")[:19],"m":x["_m"],"x":x["_ex"][:140]} for x in ok[:300]]}
+    idx={"v":1,"posts":[{"k":f'{x["category"]}/{x["slug"]}',"t":x["title"],"c":x["category"],"d":(x.get("published_at") or "")[:19],"m":x["_m"],"x":x["_ex"][:140],**({"f":thumb_of(x)} if thumb_of(x) else {})} for x in ok[:300]]}
     open(b+"/index.json","w",encoding="utf-8").write(json.dumps(idx,ensure_ascii=False,separators=(",",":")))
     open(b+"/index.html","w",encoding="utf-8").write(listing("./","",ok,BASE,ok,counts)); urls.append((f"{BASE}/",ok[0].get("updated_at") if ok else None))
     for k,_,_ in CATS:

@@ -11,7 +11,14 @@
   function inl(t){return t.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" rel="noopener nofollow">$1</a>')}
   /* foto hanya dari bucket blog-images (sama dengan IMG_RE di tools/blog.py) */
   var IMG=/^https:\/\/jhqkylnqvhrljpaknjcg\.supabase\.co\/storage\/v1\/object\/public\/blog-images\/[A-Za-z0-9\/_-]+-(\d{1,5})x(\d{1,5})\.webp$/;
-  function imgTag(src,alt){var m=String(src||"").match(IMG);return m?'<img src="'+src+'" alt="'+esc(alt||"")+'" width="'+m[1]+'" height="'+m[2]+'" loading="lazy" decoding="async">':""}
+  var POSTER=/^https:\/\/jhqkylnqvhrljpaknjcg\.supabase\.co\/storage\/v1\/object\/public\/posters\/[A-Za-z0-9\/_-]+\.(?:jpe?g|png|webp)$/,
+      COVER=/^https:\/\/jhqkylnqvhrljpaknjcg\.supabase\.co\/storage\/v1\/object\/public\/blog-images\/sampul\/[A-Za-z0-9_-]+-1200x630\.jpg$/;
+  function imgTag(src,alt){src=String(src||"");var m=src.match(IMG);if(!m&&!POSTER.test(src))return"";
+    return '<img src="'+src+'" alt="'+esc(alt||"")+'"'+(m?' width="'+m[1]+'" height="'+m[2]+'"':"")+' loading="lazy" decoding="async">'}
+  function coverOf(p){var u=String(p.cover_url||"");return COVER.test(u)||IMG.test(u)||POSTER.test(u)?u:""}
+  function thumbOf(p){var c=coverOf(p);if(c)return c;var m=prep(p.body,p.is_html,p.title).html.match(/<img src="([^"]+)"/);return m?m[1]:""}
+  function coverFig(p,html){var u=coverOf(p);return u&&html.indexOf(u)<0?'<figure class="bl-cover"><img src="'+u+'" alt="'+esc(p.title)+'" decoding="async"></figure>':""}
+  function thumbA(u,p,m){var f=thumbOf(p);return '<a class="bl-th'+(f?" has-foto":"")+'" href="'+u+'" tabindex="-1" aria-hidden="true">'+(f?'<img src="'+f+'" alt="" loading="lazy" decoding="async">':"")+ic(p.category)+'<em>'+m+' mnt</em></a>'}
   function t2h(b){var out=[],para=[],lst=[];
     function fp(){if(para.length){out.push("<p>"+para.map(function(x){return inl(esc(x))}).join("<br>")+"</p>");para=[]}}
     function fl(){if(lst.length){out.push("<ul>"+lst.map(function(x){return"<li>"+inl(esc(x))+"</li>"}).join("")+"</ul>");lst=[]}}
@@ -110,7 +117,7 @@
       '<p class="bl-stats"><span class="bl-s bl-sv" hidden>'+ic("eye")+'<b data-v></b> dibaca</span><span class="bl-s bl-sc" hidden>'+ic("chat")+'<b data-c></b> komentar</span><span class="bl-s bl-sl" hidden>'+ic("heart")+'<b data-l></b> suka</span></p>' +
       '<div class="bl-share" role="group" aria-label="Bagikan tulisan"><span class="bl-sl-t">'+ic("share")+'Bagikan</span>'+shr+'<button type="button" class="bl-sb bl-sb-cp" data-copy>'+ic("link")+'Salin tautan</button><button type="button" class="bl-sb bl-sb-nat" data-native aria-expanded="false">Lainnya…</button><span class="sp"></span><span class="bl-fs" role="group" aria-label="Ukuran teks">'+ic("type")+'<button type="button" data-fs="-1" aria-label="Kecilkan teks">A−</button><button type="button" data-fs="1" aria-label="Besarkan teks">A+</button></span></div>' +
       '<details class="bl-toc-m" id="blTocM" hidden><summary>'+ic("list")+'Daftar isi</summary><ol></ol></details>' +
-      '<div class="bl-body" id="blBody">'+pr.html+'</div>' +
+      coverFig(p,pr.html)+'<div class="bl-body" id="blBody">'+pr.html+'</div>' +
       (pr.kw.length?'<p class="bl-tags" aria-label="Topik terkait">'+pr.kw.map(function(k){return'<a href="'+ROOT+'?q='+encodeURIComponent(k)+'" rel="nofollow">'+esc(k)+'</a>'}).join("")+'</p>':"") +
       '<div class="bl-end"><button type="button" class="bl-like" id="blLike" aria-pressed="false">'+ic("heart")+'<span>Suka tulisan ini</span><b data-l></b></button><p>Ada yang mau ditambah atau dikoreksi? Tulis di kolom komentar di bawah.</p></div>' +
       '<section class="bl-cm" id="komentar" data-k="'+esc(key)+'"><h2 id="blCmH">Komentar <i data-c></i></h2><div id="blCmBox"><p class="bl-muted">Memuat komentar…</p></div></section>' +
@@ -152,7 +159,7 @@
       var art = document.createElement("article");
       art.className = "bl-card bl-c-" + p.category;
       art.setAttribute("data-k", key); art.setAttribute("data-live", "1"); art.setAttribute("data-d", (p.published_at || "").slice(0, 19));
-      art.innerHTML = '<a class="bl-th" href="'+u+'" tabindex="-1" aria-hidden="true">'+ic(p.category)+'<em>'+m+' mnt</em></a>' +
+      art.innerHTML = thumbA(u, p, m) +
         '<div class="bl-cb"><p class="bl-bd"><a class="bl-badge" href="'+ROOT+esc(p.category)+'/">'+ic(p.category)+esc(cn)+'</a><time>'+fd(p.published_at)+'</time></p>' +
         '<h2><a href="'+u+'">'+esc(p.title)+'</a></h2><p class="bl-ex">'+esc(snippet(p.body, p.is_html, p.title))+'</p>' +
         '<p class="bl-ft"><span class="bl-s">'+ic("clock")+m+' mnt baca</span><span class="bl-s bl-sv" hidden>'+ic("eye")+'<b data-v></b></span><span class="bl-s bl-sc" hidden>'+ic("chat")+'<b data-c></b></span><span class="bl-s bl-sl" hidden>'+ic("heart")+'<b data-l></b></span>' +
@@ -173,7 +180,7 @@
       BASE = URL + "/rest/v1/blog_posts?status=eq.published";
   function jget(u){ return fetch(u, { headers: H }).then(function(r){ return r.ok ? r.json() : null; }); }
   var LIST = "&order=published_at.desc&limit=200";
-  jget(BASE + "&select=id,title,slug,category,is_html,published_at,tags" + LIST).then(function(r){
+  jget(BASE + "&select=id,title,slug,category,is_html,published_at,tags,cover_url" + LIST).then(function(r){
     return Array.isArray(r) ? r : jget(BASE + "&select=id,title,slug,category,is_html,published_at" + LIST);  /* kolom tags belum ada */
   }).then(function(meta){
     /* galat/kuota Supabase habis atau daftar kosong: biarkan kartu hasil build, jangan dikosongkan */

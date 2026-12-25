@@ -9,7 +9,9 @@ var MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"
 function $(s,r){return(r||document).querySelector(s)}function $$(s,r){return[].slice.call((r||document).querySelectorAll(s))}
 function own(sel,r){return $$(sel,r).filter(function(e){return!e.closest(".bl-card,.bl-side,.bl-pop-strip")})}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function ic(n){return'<svg class="i" aria-hidden="true"><use href="#ic-'+n+'"/></svg>'}
+function th(u,p){var f=/^https:\/\/jhqkylnqvhrljpaknjcg\.supabase\.co\/storage\/v1\/object\/public\/(blog-images|posters)\/[A-Za-z0-9\/_.-]+$/.test(p.f||"")?p.f:"";
+    return'<a class="bl-th'+(f?" has-foto":"")+'" href="'+u+'" tabindex="-1" aria-hidden="true">'+(f?'<img src="'+f+'" alt="" loading="lazy" decoding="async">':"")+ic(p.c)+'<em>'+p.m+' mnt</em></a>'}
+  function ic(n){return'<svg class="i" aria-hidden="true"><use href="#ic-'+n+'"/></svg>'}
 function fd(s){if(!s)return"";var d=new Date(s);return isNaN(d)?"":d.getDate()+" "+MON[d.getMonth()]+" "+d.getFullYear()}
 function nf(n){n=+n||0;return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,"")+" jt":n>=1e4?Math.round(n/1e3)+" rb":n>=1e3?(n/1e3).toFixed(1).replace(".",",").replace(/,0$/,"")+" rb":String(n)}
 function ago(ts){var s=(Date.now()-new Date(ts).getTime())/1000;if(isNaN(s))return"";if(s<60)return"baru saja";if(s<3600)return Math.floor(s/60)+" menit lalu";if(s<86400)return Math.floor(s/3600)+" jam lalu";if(s<2592000)return Math.floor(s/86400)+" hari lalu";return fd(ts)}
@@ -90,7 +92,7 @@ function initList(){
       if(inCat){var seg2=location.pathname.replace(/\/+$/,"").split("/").pop();hits=hits.filter(function(p){return p.c===seg2})}
       feed.hidden=true;if(bar)bar.hidden=true;if(tp)tp.hidden=true;res.hidden=false;none.hidden=!!hits.length;
       res.innerHTML=hits.slice(0,40).map(function(p){var u=ROOT+p.k,s=STATS&&STATS[p.k];
-        return'<article class="bl-card bl-c-'+esc(p.c)+'" data-k="'+esc(p.k)+'"><a class="bl-th" href="'+u+'" tabindex="-1" aria-hidden="true">'+ic(p.c)+'<em>'+p.m+' mnt</em></a><div class="bl-cb"><p class="bl-bd"><span class="bl-badge">'+ic(p.c)+esc(CN[p.c]||p.c)+'</span><time>'+fd(p.d)+'</time></p><h2><a href="'+u+'">'+hl(p.t,words)+'</a></h2><p class="bl-ex">'+hl(p.x,words)+'</p><p class="bl-ft"><span class="bl-s">'+ic("clock")+p.m+' mnt baca</span>'+(s?'<span class="bl-s">'+ic("eye")+'<b>'+nf(s.v)+'</b></span>':"")+'</p></div></article>'}).join("")})}
+        return'<article class="bl-card bl-c-'+esc(p.c)+'" data-k="'+esc(p.k)+'">'+th(u,p)+'<div class="bl-cb"><p class="bl-bd"><span class="bl-badge">'+ic(p.c)+esc(CN[p.c]||p.c)+'</span><time>'+fd(p.d)+'</time></p><h2><a href="'+u+'">'+hl(p.t,words)+'</a></h2><p class="bl-ex">'+hl(p.x,words)+'</p><p class="bl-ft"><span class="bl-s">'+ic("clock")+p.m+' mnt baca</span>'+(s?'<span class="bl-s">'+ic("eye")+'<b>'+nf(s.v)+'</b></span>':"")+'</p></div></article>'}).join("")})}
   if(q){q.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(run,160)});
     x.addEventListener("click",function(){q.value="";run();q.focus()});
     var pre=new URLSearchParams(location.search).get("q");if(pre){q.value=pre;run()}
@@ -169,7 +171,7 @@ function initArticle(root){
     if(!pick.length)return;
     var sec=document.createElement("section");sec.className="bl-rel";
     sec.innerHTML='<h2 class="bl-h2">Baca juga</h2><div class="bl-list">'+pick.map(function(p){var u=ROOT+p.k;
-      return'<article class="bl-card bl-c-'+esc(p.c)+'"><a class="bl-th" href="'+u+'" tabindex="-1" aria-hidden="true">'+ic(p.c)+'<em>'+p.m+' mnt</em></a><div class="bl-cb"><p class="bl-bd"><span class="bl-badge">'+ic(p.c)+esc(CN[p.c]||p.c)+'</span><time>'+fd(p.d)+'</time></p><h2><a href="'+u+'">'+esc(p.t)+'</a></h2><p class="bl-ex">'+esc(p.x)+'</p></div></article>'}).join("")+'</div>';
+      return'<article class="bl-card bl-c-'+esc(p.c)+'">'+th(u,p)+'<div class="bl-cb"><p class="bl-bd"><span class="bl-badge">'+ic(p.c)+esc(CN[p.c]||p.c)+'</span><time>'+fd(p.d)+'</time></p><h2><a href="'+u+'">'+esc(p.t)+'</a></h2><p class="bl-ex">'+esc(p.x)+'</p></div></article>'}).join("")+'</div>';
     var cta=$(".bl-cta",root);if(cta)root.insertBefore(sec,cta);else root.appendChild(sec)})
 }
 /* ---- komentar ---- */

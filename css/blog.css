@@ -467,3 +467,13 @@ html[data-theme="dark"] .bi-ink{fill:#fff}
 
 /* foto di isi tulisan */
 .bl-body figure{margin:1.6em 0}.bl-body figure img{display:block;width:100%;height:auto;border-radius:10px}.bl-body img{max-width:100%;height:auto}.bl-body figcaption{margin-top:.5em;font-size:.85em;opacity:.75;text-align:center}
+
+/* foto: hanya kartu yang punya foto yang menampilkan kotak gambar; lainnya tetap teks saja */
+.bl .bl-card .bl-th.has-foto{display:block!important;order:2;grid-column:2;grid-row:1;align-self:start;width:112px;height:84px;min-height:0;padding:0;border-radius:12px;overflow:hidden;background:var(--field)}
+.bl .bl-card .bl-th.has-foto img{display:block;width:100%;height:100%;object-fit:cover}
+.bl .bl-card .bl-th.has-foto svg,.bl .bl-card .bl-th.has-foto em,.bl .bl-card .bl-th.has-foto::before{display:none}
+.bl .bl-card:has(.has-foto){grid-template-columns:minmax(0,1fr) 112px;column-gap:14px}
+.bl .bl-feed>.bl-card:first-child:has(.has-foto){grid-template-columns:1fr}
+.bl .bl-feed>.bl-card:first-child .bl-th.has-foto{order:0;grid-column:1;grid-row:auto;width:100%;height:auto;aspect-ratio:1200/630;border-radius:0}
+@media(max-width:560px){.bl .bl-card:has(.has-foto){grid-template-columns:minmax(0,1fr) 84px}.bl .bl-card .bl-th.has-foto{width:84px;height:64px}.bl .bl-feed>.bl-card:first-child .bl-th.has-foto{width:100%;height:auto}}
+.bl-cover{margin:0 0 1.4em}.bl-cover img{display:block;width:100%;height:auto;border-radius:12px}
