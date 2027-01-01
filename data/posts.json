@@ -1,5 +1,28 @@
 [
  {
+  "title": "CanCut: The Free, Watermark-Free Video Editor from Indonesia That Is Going Viral",
+  "slug": "cancut-free-video-editor-indonesia-no-watermark-english",
+  "category": "teknologi",
+  "body": "<p>A video editor with a very familiar-sounding name is making the rounds on Indonesian social media. <strong>CanCut</strong> is free, open source, adds no watermark, and runs on Android and Windows. We installed it on an Android phone and it worked.</p>\n<h2>What is CanCut?</h2>\n<p>It is an independent project by an Indonesian developer publishing as <strong>thumanggors</strong> (Vexana Digital), released under GPL-3.0. Despite the similar name, it is <strong>not affiliated with CapCut or ByteDance</strong>. CapCut users will find the basic workflow familiar: import, arrange on a timeline, add text and effects, export.</p>\n<h2>What can it do?</h2>\n<ul>\n<li>Cut and join clips, add text, transitions, filters and effects, and change speed.</li>\n<li>Auto subtitles, background removal and auto-reframing, which the developer says run on your device.</li>\n<li>An AI agent that takes instructions and can connect to Claude, OpenAI, Gemini, OpenRouter or a local server. Those services may charge separately.</li>\n<li>Advanced color tools, freeform keyframe curves and a project checker (version 0.5.4).</li>\n</ul>\n<p>Not available yet: team editing, AI image or video generation, and Google sign-in or cloud sync in the official release.</p>\n<h2>Good to know if you do not speak Indonesian</h2>\n<p>The app's interface is currently <strong>Indonesian only</strong>. \"Video baru\" means new video, \"Edit foto\" means edit photo, and \"Ekspor\" means export.</p>\n<h2>Is there an iPhone version?</h2>\n<p><strong>Not yet.</strong> There is no iOS or macOS app. The developer mentions an Apple roadmap, but we found no release date. Note that the App Store lists an app called CanCut from a different developer. It is not this project.</p>\n<h2>Download</h2>\n<ul>\n<li><a href=\"https://github.com/thumanggors/cancut/releases/tag/v0.5.4\">CanCut 0.5.4 official release</a></li>\n<li><strong>Android:</strong> version 10 or newer, 64-bit, APK of about 100 MB. Android will ask you to allow installation from your browser; turn that off afterwards.</li>\n<li><strong>Windows:</strong> 64-bit, installer of about 88 MB.</li>\n</ul>\n<h2>Before you use it</h2>\n<p>Download only from the official GitHub page, never share your API key, and test with a copy of your footage first because the app is still new.</p>\n<h2>Sources</h2>\n<ul>\n<li><a href=\"https://github.com/thumanggors/cancut\">Official CanCut repository</a></li>\n<li><a href=\"https://github.com/thumanggors/cancut/releases/tag/v0.5.4-beta3\">Beta 3 notes on iOS and macOS</a></li>\n<li><a href=\"https://apps.apple.com/id/app/cancut/id6803353526\">The other CanCut on the App Store</a></li>\n</ul>",
+  "is_html": true,
+  "published_at": "2027-01-01T20:16:09.38+00:00",
+  "updated_at": "2027-01-01T20:16:09.621885+00:00",
+  "source_name": "GitHub thumanggors/cancut",
+  "source_url": "https://github.com/thumanggors/cancut",
+  "tags": [
+   "CanCut",
+   "video editor",
+   "no watermark",
+   "open source",
+   "Android",
+   "Windows",
+   "Indonesia"
+  ],
+  "description": "CanCut is a free, open-source video editor for Android and Windows. Features, how to download it, and whether it works on iPhone.",
+  "seo_title": "CanCut Video Editor: Features, Download, iOS Availability",
+  "cover_url": "https://jhqkylnqvhrljpaknjcg.supabase.co/storage/v1/object/public/blog-images/sampul/mydfe6j1r4a2-1200x630.jpg"
+ },
+ {
   "title": "CanCut Lagi Viral! Editor Video Buatan Indonesia Tanpa Watermark, Ini Fitur dan Link Download",
   "slug": "cancut-editor-video-gratis-tanpa-watermark-cara-download",
   "category": "teknologi",
